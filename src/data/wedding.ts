@@ -91,7 +91,7 @@ export const events: WeddingEvent[] = [
 
 export const rsvp = {
   contactName: "Family Contact",
-  whatsappNumber: "916387224435", // digits only, country code first, no + or spaces
+  whatsappNumber: "918505868817", // digits only, country code first, no + or spaces
   deadlineLabel: "Kindly RSVP at your earliest convenience",
 };
 
