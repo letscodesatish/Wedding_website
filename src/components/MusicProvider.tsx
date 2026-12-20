@@ -10,8 +10,6 @@ import {
   type ReactNode,
 } from "react";
 
-// Ganesh Vandana (plays during the invocation / intro screen)
-const GANESH_TRACK_ID = "7NXZ1uFqh0c";
 // Wedding songs — played one after another once the invitation is opened
 const SONG_PLAYLIST = ["j02TgIBr2Nw", "v1rRI4GYTdY"];
 
@@ -87,33 +85,39 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
   const [ganeshEnded, setGaneshEnded] = useState(false);
   const [songsStarted, setSongsStarted] = useState(false);
 
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayer | null>(null);
   const mutedRef = useRef(true);
   const modeRef = useRef<"ganesh" | "songs" | null>(null);
   const songIndexRef = useRef(0);
   const readyRef = useRef(false);
-  const pendingRef = useRef<"ganesh" | "songs" | null>(null);
-  const lastStateRef = useRef<YTPlayerState>(-1);
 
+  // Keep whichever source is currently active in sync with the mute toggle.
   useEffect(() => {
     mutedRef.current = muted;
-    const player = playerRef.current;
-    if (!player) return;
-    if (muted) player.mute();
-    else player.unMute();
+    if (modeRef.current === "ganesh" && audioRef.current) {
+      audioRef.current.muted = muted;
+    } else if (modeRef.current === "songs" && playerRef.current) {
+      if (muted) playerRef.current.mute();
+      else playerRef.current.unMute();
+    }
   }, [muted]);
 
-  // Browsers only allow audible autoplay once; everywhere else the very
-  // first tap/click/key anywhere on the page — not just an explicit button —
-  // resumes playback audibly, immediately.
+  // Browsers only allow audible autoplay once a tab has had user interaction.
+  // The very first tap/click/key anywhere on the page — not just an explicit
+  // button — resumes whichever track is active, audibly, immediately.
   useEffect(() => {
     const ensureAudible = () => {
       mutedRef.current = false;
       setMuted(false);
-      const player = playerRef.current;
-      player?.unMute();
-      player?.playVideo();
+      if (modeRef.current === "ganesh" && audioRef.current) {
+        audioRef.current.muted = false;
+        audioRef.current.play().catch(() => {});
+      } else if (modeRef.current === "songs" && playerRef.current) {
+        playerRef.current.unMute();
+        playerRef.current.playVideo();
+      }
     };
     document.addEventListener("pointerdown", ensureAudible, { once: true });
     document.addEventListener("touchstart", ensureAudible, { once: true });
@@ -125,40 +129,32 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const handleEnded = useCallback(() => {
-    if (modeRef.current === "ganesh") {
-      setGaneshEnded(true);
-      return;
-    }
-    if (modeRef.current === "songs") {
-      songIndexRef.current = (songIndexRef.current + 1) % SONG_PLAYLIST.length;
-      playerRef.current?.loadVideoById(SONG_PLAYLIST[songIndexRef.current]);
-    }
+  const playGanesh = useCallback(() => {
+    modeRef.current = "ganesh";
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.currentTime = 0;
+    audio.muted = mutedRef.current;
+    audio.play().catch(() => {});
   }, []);
 
-  const loadVideo = useCallback((mode: "ganesh" | "songs", videoId: string) => {
-    modeRef.current = mode;
-    const player = playerRef.current;
-    if (!player || !readyRef.current) {
-      pendingRef.current = mode;
-      return;
-    }
-    player.loadVideoById(videoId);
-    if (mutedRef.current) player.mute();
-    else player.unMute();
+  const stopGanesh = useCallback(() => {
+    audioRef.current?.pause();
   }, []);
 
-  useEffect(() => {
+  const handleSongEnded = useCallback(() => {
+    songIndexRef.current = (songIndexRef.current + 1) % SONG_PLAYLIST.length;
+    playerRef.current?.loadVideoById(SONG_PLAYLIST[songIndexRef.current]);
+  }, []);
+
+  const createSongsPlayer = useCallback(() => {
     const createPlayer = () => {
       if (!mountRef.current || playerRef.current) return;
       playerRef.current = new window.YT!.Player(mountRef.current, {
-        videoId: GANESH_TRACK_ID,
+        videoId: SONG_PLAYLIST[0],
         playerVars: {
           autoplay: 1,
-          // Muted autoplay is the only kind every browser allows
-          // unconditionally; this guarantees the track is always primed
-          // and already playing the instant a visitor unmutes it.
-          mute: 1,
+          mute: mutedRef.current ? 1 : 0,
           controls: 0,
           disablekb: 1,
           modestbranding: 1,
@@ -173,25 +169,14 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
             if (mutedRef.current) e.target.mute();
             else e.target.unMute();
             e.target.playVideo();
-            if (pendingRef.current) {
-              const mode = pendingRef.current;
-              pendingRef.current = null;
-              const videoId =
-                mode === "ganesh"
-                  ? GANESH_TRACK_ID
-                  : SONG_PLAYLIST[songIndexRef.current];
-              loadVideo(mode, videoId);
-            }
           },
           onStateChange: (e) => {
-            lastStateRef.current = e.data;
             if (window.YT && e.data === window.YT.PlayerState.ENDED) {
-              handleEnded();
+              handleSongEnded();
             }
           },
           onError: () => {
-            // Skip a track that fails to load rather than stalling silently.
-            handleEnded();
+            handleSongEnded();
           },
         },
       });
@@ -199,47 +184,44 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
 
     if (window.YT && window.YT.Player) {
       createPlayer();
-    } else {
-      const prevReady = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => {
-        prevReady?.();
-        createPlayer();
-      };
-      if (!document.getElementById("youtube-iframe-api")) {
-        const tag = document.createElement("script");
-        tag.id = "youtube-iframe-api";
-        tag.src = "https://www.youtube.com/iframe_api";
-        document.body.appendChild(tag);
-      }
+      return;
     }
+    const prevReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      prevReady?.();
+      createPlayer();
+    };
+    if (!document.getElementById("youtube-iframe-api")) {
+      const tag = document.createElement("script");
+      tag.id = "youtube-iframe-api";
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.body.appendChild(tag);
+    }
+  }, [handleSongEnded]);
 
-    modeRef.current = "ganesh";
+  const startSongs = useCallback(() => {
+    modeRef.current = "songs";
+    songIndexRef.current = 0;
+    setSongsStarted(true);
+    setMuted(false);
+    mutedRef.current = false;
+    stopGanesh();
+    if (!playerRef.current) {
+      createSongsPlayer();
+    } else if (readyRef.current) {
+      playerRef.current.loadVideoById(SONG_PLAYLIST[0]);
+      playerRef.current.unMute();
+      playerRef.current.playVideo();
+    }
+  }, [createSongsPlayer, stopGanesh]);
 
+  useEffect(() => {
     return () => {
       playerRef.current?.destroy?.();
       playerRef.current = null;
       readyRef.current = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const playGanesh = useCallback(() => {
-    loadVideo("ganesh", GANESH_TRACK_ID);
-  }, [loadVideo]);
-
-  const stopGanesh = useCallback(() => {
-    if (modeRef.current === "ganesh") {
-      playerRef.current?.pauseVideo();
-    }
-  }, []);
-
-  const startSongs = useCallback(() => {
-    songIndexRef.current = 0;
-    setSongsStarted(true);
-    setMuted(false);
-    mutedRef.current = false;
-    loadVideo("songs", SONG_PLAYLIST[0]);
-  }, [loadVideo]);
 
   const toggleMute = useCallback(() => {
     setMuted((m) => !m);
@@ -262,6 +244,12 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
         songsStarted,
       }}
     >
+      <audio
+        ref={audioRef}
+        src="/music/ganesh.mp3"
+        preload="auto"
+        onEnded={() => setGaneshEnded(true)}
+      />
       <div
         aria-hidden
         style={{
