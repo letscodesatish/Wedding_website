@@ -23,9 +23,30 @@ const mulish = Mulish({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://anshwedssheetal.vercel.app"),
   title: "Ansh Raj Verma & Sheetal | Wedding Invitation",
   description:
     "Join Ansh Raj Verma and Sheetal as they begin their forever — 3rd & 4th February 2027, Asha Garden, Kannauj.",
+  openGraph: {
+    type: "website",
+    url: "/",
+    title: "Ansh weds Sheetal 💍",
+    description:
+      "4 February 2027 · Asha Garden, Kannauj. Tap to open the invitation.",
+    images: [
+      {
+        url: "/preview.jpg",
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
+        alt: "Ansh weds Sheetal, 4 February 2027, Asha Garden, Kannauj",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/preview.jpg"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
