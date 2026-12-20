@@ -112,6 +112,10 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
       mutedRef.current = false;
       setMuted(false);
       if (modeRef.current === "ganesh" && audioRef.current) {
+        // Whatever point the silent loop had reached, restart it from the
+        // beginning so the first thing anyone actually hears is the opening line.
+        audioRef.current.loop = false;
+        audioRef.current.currentTime = 0;
         audioRef.current.muted = false;
         audioRef.current.play().catch(() => {});
       } else if (modeRef.current === "songs" && playerRef.current) {
@@ -135,6 +139,9 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
     if (!audio) return;
     audio.currentTime = 0;
     audio.muted = mutedRef.current;
+    // Keep looping silently until a real interaction unlocks sound — this
+    // stops the clip from ever reaching "ended" (and skipping ahead) unheard.
+    audio.loop = mutedRef.current;
     audio.play().catch(() => {});
   }, []);
 

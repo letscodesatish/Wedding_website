@@ -146,10 +146,35 @@ export default function GaneshIntro() {
                   निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥
                 </motion.p>
 
+                <motion.div
+                  variants={line3D}
+                  style={{ transformStyle: "preserve-3d" }}
+                  className="mt-5 flex items-center justify-center gap-2.5 text-gold-600"
+                >
+                  <span className="flex items-end gap-[3px] h-4">
+                    {[0, 1, 2, 3].map((i) => (
+                      <motion.span
+                        key={i}
+                        className="w-[3px] rounded-full bg-current"
+                        animate={{ height: ["25%", "100%", "25%"] }}
+                        transition={{
+                          duration: 0.9,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: i * 0.15,
+                        }}
+                      />
+                    ))}
+                  </span>
+                  <span className="text-[11px] sm:text-xs tracking-widest uppercase text-ink-500">
+                    ध्वनि हेतु कहीं भी स्पर्श करें
+                  </span>
+                </motion.div>
+
                 <motion.div variants={line3D} style={{ transformStyle: "preserve-3d" }}>
                   <button
                     onClick={handleOpen}
-                    className="mt-9 inline-flex items-center gap-2 rounded-full bg-ink-900 px-7 py-3 text-sm sm:text-base tracking-widest uppercase text-gold-300 font-semibold shadow-[0_14px_35px_-10px_rgba(36,23,17,0.45)] hover:-translate-y-0.5 hover:bg-terracotta-700 transition-all duration-300"
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink-900 px-7 py-3 text-sm sm:text-base tracking-widest uppercase text-gold-300 font-semibold shadow-[0_14px_35px_-10px_rgba(36,23,17,0.45)] hover:-translate-y-0.5 hover:bg-terracotta-700 transition-all duration-300"
                   >
                     🪔 आमंत्रण खोलें ›
                   </button>
