@@ -1,26 +1,237 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Warm editorial palette */
+  --color-cream-50: #fdf8f0;
+  --color-cream-100: #f8efe2;
+  --color-cream-200: #f1e3d0;
+  --color-cream-300: #e8d4b8;
+  --color-ink-950: #1d140e;
+  --color-ink-900: #2b2018;
+  --color-ink-700: #4a392c;
+  --color-ink-500: #7a6552;
+  --color-terracotta-700: #9a4e23;
+  --color-terracotta-600: #b5652e;
+  --color-terracotta-500: #c97a3f;
+  --color-terracotta-400: #dd9860;
+  --color-gold-300: #f3dca0;
+  --color-gold-400: #e3bb6e;
+  --color-gold-600: #b6862e;
+  --color-blush-300: #f0c9b8;
+  --color-espresso-950: #241711;
+  --color-espresso-900: #311f16;
+  --color-maroon-700: #7a2f1d;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--color-cream-100);
+  --color-foreground: var(--color-ink-900);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-script: var(--font-script);
+
+  --color-cream-50: var(--color-cream-50);
+  --color-cream-100: var(--color-cream-100);
+  --color-cream-200: var(--color-cream-200);
+  --color-cream-300: var(--color-cream-300);
+  --color-ink-950: var(--color-ink-950);
+  --color-ink-900: var(--color-ink-900);
+  --color-ink-700: var(--color-ink-700);
+  --color-ink-500: var(--color-ink-500);
+  --color-terracotta-700: var(--color-terracotta-700);
+  --color-terracotta-600: var(--color-terracotta-600);
+  --color-terracotta-500: var(--color-terracotta-500);
+  --color-terracotta-400: var(--color-terracotta-400);
+  --color-gold-300: var(--color-gold-300);
+  --color-gold-400: var(--color-gold-400);
+  --color-gold-600: var(--color-gold-600);
+  --color-blush-300: var(--color-blush-300);
+  --color-espresso-950: var(--color-espresso-950);
+  --color-espresso-900: var(--color-espresso-900);
+  --color-maroon-700: var(--color-maroon-700);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-cream-100);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream-100);
+  color: var(--color-ink-900);
+  font-family: var(--font-body), sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), serif;
+  font-optical-sizing: auto;
+}
+
+.font-script {
+  font-family: var(--font-script), cursive;
+}
+
+.text-gradient-gold {
+  background: linear-gradient(
+    120deg,
+    var(--color-terracotta-600),
+    var(--color-gold-400) 45%,
+    var(--color-terracotta-600)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-divider {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-gold-600),
+    transparent
+  );
+}
+
+.ornate-border {
+  border: 1px solid var(--color-gold-400);
+  outline: 1px solid rgba(182, 134, 46, 0.25);
+  outline-offset: 6px;
+}
+
+/* Pill badge used on editorial image cards */
+.pill-badge {
+  background: rgba(253, 248, 240, 0.92);
+  color: var(--color-ink-900);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 18px rgba(36, 23, 17, 0.18);
+}
+
+/* Subtle linen / grain texture overlay */
+.bg-grain {
+  position: relative;
+  isolation: isolate;
+}
+.bg-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+.bg-dotted {
+  background-image: radial-gradient(
+    var(--color-gold-400) 0.6px,
+    transparent 0.6px
+  );
+  background-size: 18px 18px;
+}
+
+/* 3D tilt card */
+.tilt-wrap {
+  perspective: 1200px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.tilt-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+}
+.tilt-glare {
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.35),
+    transparent 60%
+  );
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+@keyframes floatY {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-18px) rotate(6deg);
+  }
+}
+.animate-float {
+  animation: floatY 6s ease-in-out infinite;
+}
+.animate-float-slow {
+  animation: floatY 9s ease-in-out infinite;
+}
+.animate-float-slower {
+  animation: floatY 12s ease-in-out infinite;
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slow {
+  animation: spinSlow 30s linear infinite;
+}
+
+@keyframes fallDown {
+  0% {
+    transform: translateY(-10vh) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(110vh) translateX(var(--drift, 30px)) rotate(360deg);
+    opacity: 0;
+  }
+}
+.animate-fall {
+  animation-name: fallDown;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in-up {
+  animation: fadeInUp 0.8s ease forwards;
+}
+
+/* Replace the native pointer with the flower cursor on devices with a mouse */
+.custom-cursor-active,
+.custom-cursor-active * {
+  cursor: none !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-cream-200);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-gold-600);
+  border-radius: 999px;
 }
