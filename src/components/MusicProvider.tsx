@@ -33,15 +33,21 @@ interface YTPlayerEvent {
   target: YTPlayer;
 }
 
+interface YTErrorEvent {
+  data: number;
+  target: YTPlayer;
+}
+
 interface YTNamespace {
   Player: new (
     el: HTMLElement,
     opts: {
       videoId: string;
-      playerVars?: Record<string, number>;
+      playerVars?: Record<string, string | number>;
       events?: {
         onReady?: (e: YTPlayerEvent) => void;
         onStateChange?: (e: YTPlayerEvent) => void;
+        onError?: (e: YTErrorEvent) => void;
       };
     }
   ) => YTPlayer;
@@ -77,13 +83,13 @@ export function useMusic() {
 }
 
 export default function MusicProvider({ children }: { children: ReactNode }) {
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(true);
   const [ganeshEnded, setGaneshEnded] = useState(false);
   const [songsStarted, setSongsStarted] = useState(false);
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayer | null>(null);
-  const mutedRef = useRef(false);
+  const mutedRef = useRef(true);
   const modeRef = useRef<"ganesh" | "songs" | null>(null);
   const songIndexRef = useRef(0);
   const readyRef = useRef(false);
@@ -98,7 +104,7 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
     else player.unMute();
   }, [muted]);
 
-  // If the browser silently blocked the unmuted autoplay attempt, the very
+  // Browsers only allow audible autoplay once; everywhere else the very
   // first tap/click/key anywhere on the page — not just an explicit button —
   // resumes playback audibly, immediately.
   useEffect(() => {
@@ -110,9 +116,11 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
       player?.playVideo();
     };
     document.addEventListener("pointerdown", ensureAudible, { once: true });
+    document.addEventListener("touchstart", ensureAudible, { once: true });
     document.addEventListener("keydown", ensureAudible, { once: true });
     return () => {
       document.removeEventListener("pointerdown", ensureAudible);
+      document.removeEventListener("touchstart", ensureAudible);
       document.removeEventListener("keydown", ensureAudible);
     };
   }, []);
@@ -147,12 +155,17 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
         videoId: GANESH_TRACK_ID,
         playerVars: {
           autoplay: 1,
-          mute: 0,
+          // Muted autoplay is the only kind every browser allows
+          // unconditionally; this guarantees the track is always primed
+          // and already playing the instant a visitor unmutes it.
+          mute: 1,
           controls: 0,
           disablekb: 1,
           modestbranding: 1,
           playsinline: 1,
           fs: 0,
+          enablejsapi: 1,
+          origin: window.location.origin,
         },
         events: {
           onReady: (e) => {
@@ -169,24 +182,16 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
                   : SONG_PLAYLIST[songIndexRef.current];
               loadVideo(mode, videoId);
             }
-            // If the browser silently blocked unmuted autoplay, the state
-            // never reaches PLAYING/BUFFERING — fall back to a muted
-            // autoplay (always allowed) so audio is at least ready to go
-            // the instant the visitor interacts.
-            window.setTimeout(() => {
-              if (lastStateRef.current !== 1 && lastStateRef.current !== 3) {
-                e.target.mute();
-                e.target.playVideo();
-                mutedRef.current = true;
-                setMuted(true);
-              }
-            }, 1200);
           },
           onStateChange: (e) => {
             lastStateRef.current = e.data;
             if (window.YT && e.data === window.YT.PlayerState.ENDED) {
               handleEnded();
             }
+          },
+          onError: () => {
+            // Skip a track that fails to load rather than stalling silently.
+            handleEnded();
           },
         },
       });
