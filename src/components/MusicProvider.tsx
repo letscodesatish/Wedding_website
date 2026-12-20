@@ -111,16 +111,24 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
     const ensureAudible = () => {
       mutedRef.current = false;
       setMuted(false);
-      if (modeRef.current === "ganesh" && audioRef.current) {
+      if (modeRef.current === "songs" && playerRef.current) {
+        playerRef.current.unMute();
+        playerRef.current.playVideo();
+        return;
+      }
+      // "songs" mode never starts this early, so anything else — including the
+      // brief window on a slow phone where this fires before the Ganesh
+      // screen's own mount effect has set the mode — means the mantra is the
+      // intended track. Treat it as such right inside this trusted gesture,
+      // since this is the one chance a mobile browser allows it.
+      modeRef.current = "ganesh";
+      if (audioRef.current) {
         // Whatever point the silent loop had reached, restart it from the
         // beginning so the first thing anyone actually hears is the opening line.
         audioRef.current.loop = false;
         audioRef.current.currentTime = 0;
         audioRef.current.muted = false;
         audioRef.current.play().catch(() => {});
-      } else if (modeRef.current === "songs" && playerRef.current) {
-        playerRef.current.unMute();
-        playerRef.current.playVideo();
       }
     };
     document.addEventListener("pointerdown", ensureAudible, { once: true });
