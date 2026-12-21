@@ -20,82 +20,45 @@ const mantraLine: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: easeOut } },
 };
 
-const DOOR_STYLE: CSSProperties = {
-  backgroundImage: [
-    "radial-gradient(circle at center, rgba(227,187,110,0.22) 0 2px, transparent 3px)",
-    "linear-gradient(180deg, #9a6a3a 0%, #7a4f26 45%, #5c3a1c 100%)",
-  ].join(", "),
-  backgroundSize: "26px 26px, auto",
+// Both halves render the same full photo via background-size: cover, each
+// clipped to 50% width and panned to its own edge — so at rest (no
+// rotation) they reconstruct the original gate photo seamlessly, and each
+// half can still swing open independently like a real door leaf.
+const GATE_IMAGE: CSSProperties = {
+  position: "absolute",
+  top: 0,
+  bottom: 0,
+  width: "200%",
+  backgroundImage: "url(/images/gate.png)",
+  backgroundSize: "cover",
+  backgroundPosition: "center",
 };
-
-function MarigoldToran() {
-  return (
-    <div
-      className="absolute top-0 left-0 right-0 flex justify-center gap-1 sm:gap-1.5 pt-1 sm:pt-2 px-2 z-20"
-      aria-hidden
-    >
-      {Array.from({ length: 15 }).map((_, i) => (
-        <span
-          key={i}
-          className="block w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full shrink-0"
-          style={{
-            background:
-              i % 2 === 0
-                ? "radial-gradient(circle at 35% 30%, #ffb347, #c1440e 75%)"
-                : "radial-gradient(circle at 35% 30%, #fff3c4, #b6862e 75%)",
-            boxShadow: "0 2px 4px rgba(0,0,0,0.4)",
-            transform: `translateY(${i % 2 === 0 ? 2 : 0}px)`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-function Diya({ side }: { side: "left" | "right" }) {
-  return (
-    <div
-      className={`absolute bottom-2 sm:bottom-5 ${side === "left" ? "left-2 sm:left-5" : "right-2 sm:right-5"} z-20 flex flex-col items-center`}
-      aria-hidden
-    >
-      <motion.span
-        className="block w-2 h-2.5 sm:w-2.5 sm:h-3.5 rounded-full mb-0.5"
-        style={{
-          background: "radial-gradient(circle, #ffe08a, #ff8a3d 60%, transparent 80%)",
-        }}
-        animate={{ opacity: [0.6, 1, 0.7, 1] }}
-        transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <span
-        className="block w-6 h-4 sm:w-9 sm:h-6 rounded-b-full rounded-t-sm"
-        style={{
-          background: "linear-gradient(180deg, #e3bb6e, #9a6a26)",
-          boxShadow: "0 3px 6px rgba(0,0,0,0.5)",
-        }}
-      />
-    </div>
-  );
-}
 
 export default function GateIntro() {
   const [ready, setReady] = useState(false);
   const [stage, setStage] = useState<0 | 1 | 2 | 3>(0);
 
-  // Preload the emblem image, the mp3 and the Devanagari font before showing
-  // the "open" button — but never block forever if one of them stalls.
+  // Preload the gate photo, the Ganesh emblem, the mp3 and the Devanagari
+  // font before showing the "open" button — but never block forever if one
+  // of them stalls.
   useEffect(() => {
     let cancelled = false;
     let settled = 0;
-    const need = 3;
+    const need = 4;
     const markDone = () => {
       settled += 1;
       if (!cancelled && settled >= need) setReady(true);
     };
 
-    const img = new window.Image();
-    img.onload = markDone;
-    img.onerror = markDone;
-    img.src = "/images/ganesh.png";
+    const gateImg = new window.Image();
+    gateImg.onload = markDone;
+    gateImg.onerror = markDone;
+    gateImg.src = "/images/gate.png";
+
+    const ganeshImg = new window.Image();
+    ganeshImg.onload = markDone;
+    ganeshImg.onerror = markDone;
+    ganeshImg.src = "/images/ganesh.png";
 
     const audio = new Audio();
     audio.oncanplaythrough = markDone;
@@ -149,21 +112,13 @@ export default function GateIntro() {
           exit={{ opacity: 0, transition: { duration: 0.2 } }}
           onClick={handleOpen}
         >
-          {/* deep maroon / espresso background */}
+          {/* fallback backdrop, visible only if the photo hasn't painted yet */}
           <div
             className="absolute inset-0"
             style={{
               background:
                 "radial-gradient(ellipse at 50% 28%, var(--color-maroon-700) 0%, var(--color-espresso-950) 100%)",
             }}
-          />
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              boxShadow:
-                "inset 0 0 0 10px rgba(182,134,46,0.55), inset 0 0 0 14px rgba(36,23,17,0.8)",
-            }}
-            aria-hidden
           />
 
           {/* Ganesh ji reveal, glimpsed through the gate as it opens */}
@@ -210,93 +165,75 @@ export default function GateIntro() {
             )}
           </motion.div>
 
-          {/* two carved door leaves, swinging open in 3D */}
+          {/* the actual gate photo, split into two door leaves that swing open in 3D */}
           <div className="absolute inset-0 flex z-20" style={{ perspective: 1400 }}>
             <motion.div
-              className="relative h-full w-1/2 border-r border-black/40"
+              className="relative h-full w-1/2 overflow-hidden"
               style={{
                 transformOrigin: "left center",
                 transformStyle: "preserve-3d",
                 backfaceVisibility: "hidden",
-                ...DOOR_STYLE,
               }}
               animate={{ rotateY: opened ? -108 : 0, opacity: opened ? 0 : 1 }}
               transition={{ duration: OPEN_MS / 1000, ease: easeOut }}
             >
-              <div className="absolute inset-3 sm:inset-5 rounded-sm border border-gold-400/50" />
-              <div
-                className="absolute top-1/2 right-3 sm:right-6 w-5 h-5 sm:w-7 sm:h-7 -translate-y-1/2 rounded-full"
-                style={{
-                  border: "3px solid #d9ae57",
-                  boxShadow: "inset 0 1px 3px rgba(0,0,0,0.5)",
-                }}
-              />
+              <div style={{ ...GATE_IMAGE, left: 0 }} />
             </motion.div>
             <motion.div
-              className="relative h-full w-1/2"
+              className="relative h-full w-1/2 overflow-hidden"
               style={{
                 transformOrigin: "right center",
                 transformStyle: "preserve-3d",
                 backfaceVisibility: "hidden",
-                ...DOOR_STYLE,
               }}
               animate={{ rotateY: opened ? 108 : 0, opacity: opened ? 0 : 1 }}
               transition={{ duration: OPEN_MS / 1000, ease: easeOut }}
             >
-              <div className="absolute inset-3 sm:inset-5 rounded-sm border border-gold-400/50" />
-              <div
-                className="absolute top-1/2 left-3 sm:left-6 w-5 h-5 sm:w-7 sm:h-7 -translate-y-1/2 rounded-full"
-                style={{
-                  border: "3px solid #d9ae57",
-                  boxShadow: "inset 0 1px 3px rgba(0,0,0,0.5)",
-                }}
-              />
+              <div style={{ ...GATE_IMAGE, right: 0 }} />
             </motion.div>
           </div>
 
-          <MarigoldToran />
-          <Diya side="left" />
-          <Diya side="right" />
-
-          {/* small Ganesh emblem + mantra, in the arch above the doors */}
+          {/* soft scrim behind the mantra so it reads clearly over the photo */}
           <motion.div
-            className="absolute top-7 sm:top-9 left-0 right-0 flex flex-col items-center px-4 z-30"
+            className="absolute top-0 left-0 right-0 h-[30%] z-30 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(20,10,6,0.65), transparent)",
+            }}
+            animate={{ opacity: opened ? 0 : 1 }}
+            transition={{ duration: 0.4 }}
+          />
+
+          {/* mantra, overlaid in the arch at the top of the photo */}
+          <motion.div
+            className="absolute top-6 sm:top-9 left-0 right-0 flex flex-col items-center px-4 z-30"
             animate={{ opacity: opened ? 0 : 1 }}
             transition={{ duration: 0.4 }}
           >
-            <div className="relative w-10 h-10 sm:w-14 sm:h-14 rounded-full overflow-hidden ring-2 ring-gold-400 shadow-[0_0_18px_rgba(227,187,110,0.5)]">
-              <Image
-                src="/images/ganesh.png"
-                alt="Shree Ganesh"
-                fill
-                sizes="56px"
-                className="object-cover"
-              />
-            </div>
             <motion.div
               variants={mantraContainer}
               initial="hidden"
               animate="show"
-              className="mt-2 text-center max-w-xs sm:max-w-sm"
+              className="text-center max-w-[92vw] sm:max-w-lg"
             >
               <motion.p
                 variants={mantraLine}
-                className="font-display text-gold-300 text-[11px] sm:text-sm tracking-[0.15em]"
-                style={{ textShadow: "0 0 10px rgba(227,187,110,0.6)" }}
+                className="font-display text-gold-300 text-xl sm:text-3xl md:text-4xl tracking-[0.1em]"
+                style={{ textShadow: "0 0 14px rgba(227,187,110,0.75)" }}
               >
                 ॥ श्री गणेशाय नमः ॥
               </motion.p>
               <motion.p
                 variants={mantraLine}
-                className="font-display text-gold-300/90 text-[9px] sm:text-xs leading-snug mt-1"
-                style={{ textShadow: "0 0 8px rgba(227,187,110,0.4)" }}
+                className="font-display text-gold-200 text-base sm:text-xl md:text-2xl leading-snug mt-2"
+                style={{ textShadow: "0 0 10px rgba(227,187,110,0.55)" }}
               >
                 वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।
               </motion.p>
               <motion.p
                 variants={mantraLine}
-                className="font-display text-gold-300/90 text-[9px] sm:text-xs leading-snug"
-                style={{ textShadow: "0 0 8px rgba(227,187,110,0.4)" }}
+                className="font-display text-gold-200 text-base sm:text-xl md:text-2xl leading-snug"
+                style={{ textShadow: "0 0 10px rgba(227,187,110,0.55)" }}
               >
                 निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥
               </motion.p>
