@@ -2,11 +2,11 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { useMusic } from "./MusicProvider";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 const OPEN_MS = 1600;
-const HOLD_MS = 900;
-const FADE_MS = 600;
+const FADE_MS = 400;
 
 const mantraContainer: Variants = {
   hidden: {},
@@ -34,6 +34,7 @@ const GATE_IMAGE: CSSProperties = {
 };
 
 export default function GateIntro() {
+  const { startSongs } = useMusic();
   const [ready, setReady] = useState(false);
   const [stage, setStage] = useState<0 | 1 | 2 | 3>(0);
 
@@ -86,8 +87,11 @@ export default function GateIntro() {
   const handleOpen = () => {
     if (stage !== 0) return;
     setStage(1);
-    window.setTimeout(() => setStage(2), OPEN_MS + HOLD_MS);
-    window.setTimeout(() => setStage(3), OPEN_MS + HOLD_MS + FADE_MS);
+    window.setTimeout(() => {
+      setStage(2);
+      startSongs();
+    }, OPEN_MS);
+    window.setTimeout(() => setStage(3), OPEN_MS + FADE_MS);
   };
 
   const opened = stage >= 1;
@@ -118,7 +122,7 @@ export default function GateIntro() {
 
           {/* the two door leaves, split from the same closed-door photo,
               swinging open in 3D */}
-          <div className="absolute inset-0 z-20" style={{ perspective: 1400 }}>
+          <div className="absolute inset-0 flex z-20" style={{ perspective: 1400 }}>
             <motion.div
               className="relative h-full w-1/2 overflow-hidden"
               style={{
