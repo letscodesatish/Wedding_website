@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import Image from "next/image";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
-import FlowerSprinkle from "./decor/FlowerSprinkle";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 const OPEN_MS = 1600;
-const HOLD_MS = 1000;
-const FORWARD_MS = 700;
+const HOLD_MS = 900;
+const FADE_MS = 600;
 
 const mantraContainer: Variants = {
   hidden: {},
@@ -20,16 +18,16 @@ const mantraLine: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: easeOut } },
 };
 
-// Both halves render the same full photo via background-size: cover, each
-// clipped to 50% width and panned to its own edge — so at rest (no
-// rotation) they reconstruct the original gate photo seamlessly, and each
-// half can still swing open independently like a real door leaf.
-const GATE_IMAGE: CSSProperties = {
+// The gate photo's own carved frame, garlands and diyas never move — only
+// the doors themselves (a thin overlay sized to the photo's actual opening)
+// swing open, revealing the very same photo underneath, which already
+// shows Ganesh ji standing in that doorway.
+const OPENING = { left: 32, right: 30, top: 28, bottom: 28 };
+
+const LEAF_TEXTURE: CSSProperties = {
   position: "absolute",
-  top: 0,
-  bottom: 0,
-  width: "200%",
-  backgroundImage: "url(/images/gate.png)",
+  inset: 0,
+  backgroundImage: "url(/images/door-leaf.jpg)",
   backgroundSize: "cover",
   backgroundPosition: "center",
 };
@@ -38,7 +36,7 @@ export default function GateIntro() {
   const [ready, setReady] = useState(false);
   const [stage, setStage] = useState<0 | 1 | 2 | 3>(0);
 
-  // Preload the gate photo, the Ganesh emblem, the mp3 and the Devanagari
+  // Preload the gate photo, the door texture, the mp3 and the Devanagari
   // font before showing the "open" button — but never block forever if one
   // of them stalls.
   useEffect(() => {
@@ -53,12 +51,12 @@ export default function GateIntro() {
     const gateImg = new window.Image();
     gateImg.onload = markDone;
     gateImg.onerror = markDone;
-    gateImg.src = "/images/gate.png";
+    gateImg.src = "/images/gate.jpg";
 
-    const ganeshImg = new window.Image();
-    ganeshImg.onload = markDone;
-    ganeshImg.onerror = markDone;
-    ganeshImg.src = "/images/ganesh.png";
+    const leafImg = new window.Image();
+    leafImg.onload = markDone;
+    leafImg.onerror = markDone;
+    leafImg.src = "/images/door-leaf.jpg";
 
     const audio = new Audio();
     audio.oncanplaythrough = markDone;
@@ -94,11 +92,11 @@ export default function GateIntro() {
     if (stage !== 0) return;
     setStage(1);
     window.setTimeout(() => setStage(2), OPEN_MS + HOLD_MS);
-    window.setTimeout(() => setStage(3), OPEN_MS + HOLD_MS + FORWARD_MS);
+    window.setTimeout(() => setStage(3), OPEN_MS + HOLD_MS + FADE_MS);
   };
 
   const opened = stage >= 1;
-  const forward = stage >= 2;
+  const fading = stage >= 2;
 
   return (
     <AnimatePresence>
@@ -109,10 +107,12 @@ export default function GateIntro() {
             paddingTop: "env(safe-area-inset-top)",
             paddingBottom: "env(safe-area-inset-bottom)",
           }}
-          exit={{ opacity: 0, transition: { duration: 0.2 } }}
+          animate={{ opacity: fading ? 0 : 1 }}
+          transition={{ duration: FADE_MS / 1000, ease: easeOut }}
+          exit={{ opacity: 0, transition: { duration: 0.15 } }}
           onClick={handleOpen}
         >
-          {/* fallback backdrop, visible only if the photo hasn't painted yet */}
+          {/* fallback backdrop, visible only before the photo has painted */}
           <div
             className="absolute inset-0"
             style={{
@@ -121,75 +121,53 @@ export default function GateIntro() {
             }}
           />
 
-          {/* Ganesh ji reveal, glimpsed through the gate as it opens */}
-          <motion.div
-            className="absolute inset-0 flex items-center justify-center z-10"
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={
-              forward
-                ? {
-                    opacity: 0,
-                    scale: 1.35,
-                    transition: { duration: FORWARD_MS / 1000, ease: easeOut },
-                  }
-                : opened
-                  ? {
-                      opacity: 1,
-                      scale: 1,
-                      transition: { duration: 0.7, ease: easeOut, delay: 0.5 },
-                    }
-                  : { opacity: 0, scale: 0.85 }
-            }
-          >
-            <div
-              className="absolute w-[70vw] h-[70vw] max-w-[420px] max-h-[420px] rounded-full"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(255,230,180,0.55), transparent 65%)",
-              }}
-              aria-hidden
-            />
-            {opened && (
-              <>
-                <div className="relative w-[46vw] h-[46vw] max-w-[260px] max-h-[260px]">
-                  <Image
-                    src="/images/ganesh.png"
-                    alt="Shree Ganesh"
-                    fill
-                    sizes="260px"
-                    className="object-contain"
-                  />
-                </div>
-                <FlowerSprinkle />
-              </>
-            )}
-          </motion.div>
+          {/* the gate photo itself — frame, garlands and diyas, fully static */}
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: "url(/images/gate.jpg)",
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          />
 
-          {/* the actual gate photo, split into two door leaves that swing open in 3D */}
-          <div className="absolute inset-0 flex z-20" style={{ perspective: 1400 }}>
+          {/* the two doors: a thin overlay sized to the photo's own opening,
+              swinging away in 3D to reveal the same photo (and the Ganesh ji
+              already standing in that doorway) underneath */}
+          <div className="absolute inset-0 z-20" style={{ perspective: 1400 }}>
             <motion.div
-              className="relative h-full w-1/2 overflow-hidden"
+              className="absolute overflow-hidden"
               style={{
+                left: `${OPENING.left}%`,
+                width: `${(100 - OPENING.left - OPENING.right) / 2}%`,
+                top: `${OPENING.top}%`,
+                bottom: `${OPENING.bottom}%`,
                 transformOrigin: "left center",
                 transformStyle: "preserve-3d",
                 backfaceVisibility: "hidden",
+                boxShadow: "2px 0 6px rgba(0,0,0,0.4)",
               }}
-              animate={{ rotateY: opened ? -108 : 0, opacity: opened ? 0 : 1 }}
+              animate={{ rotateY: opened ? -112 : 0 }}
               transition={{ duration: OPEN_MS / 1000, ease: easeOut }}
             >
-              <div style={{ ...GATE_IMAGE, left: 0 }} />
+              <div style={LEAF_TEXTURE} />
             </motion.div>
             <motion.div
-              className="relative h-full w-1/2 overflow-hidden"
+              className="absolute overflow-hidden"
               style={{
+                right: `${OPENING.right}%`,
+                width: `${(100 - OPENING.left - OPENING.right) / 2}%`,
+                top: `${OPENING.top}%`,
+                bottom: `${OPENING.bottom}%`,
                 transformOrigin: "right center",
                 transformStyle: "preserve-3d",
                 backfaceVisibility: "hidden",
+                boxShadow: "-2px 0 6px rgba(0,0,0,0.4)",
               }}
-              animate={{ rotateY: opened ? 108 : 0, opacity: opened ? 0 : 1 }}
+              animate={{ rotateY: opened ? 112 : 0 }}
               transition={{ duration: OPEN_MS / 1000, ease: easeOut }}
             >
-              <div style={{ ...GATE_IMAGE, right: 0 }} />
+              <div style={{ ...LEAF_TEXTURE, transform: "scaleX(-1)" }} />
             </motion.div>
           </div>
 
