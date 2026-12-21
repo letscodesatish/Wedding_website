@@ -91,6 +91,7 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
   const fadedRef = useRef(false);
   const mutedRef = useRef(true);
   const modeRef = useRef<"ganesh" | "songs">("ganesh");
+  const unlockedRef = useRef(false);
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayer | null>(null);
@@ -100,7 +101,10 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
   // Try genuinely audible autoplay the moment the app mounts. Most browsers
   // block this, which is fine — it costs nothing to try, and the fallback
   // below keeps the track silently looping (buffered and ready) until a
-  // real interaction arrives.
+  // real interaction arrives. This promise can settle well after a user has
+  // already tapped (slow devices, slow hydration) — guard it with
+  // `unlockedRef` so it never stomps back over a gesture-driven unmute that
+  // already happened in the meantime.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -109,8 +113,11 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
     audio.muted = false;
     audio
       .play()
-      .then(() => setMuted(false))
+      .then(() => {
+        if (!unlockedRef.current) setMuted(false);
+      })
       .catch(() => {
+        if (unlockedRef.current) return;
         audio.muted = true;
         audio.play().catch(() => {});
       });
@@ -142,6 +149,7 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
   // gesture (required by mobile Safari), never showing an error either way.
   useEffect(() => {
     const ensureAudible = () => {
+      unlockedRef.current = true;
       mutedRef.current = false;
       setMuted(false);
       if (modeRef.current === "songs" && playerRef.current) {
@@ -149,8 +157,12 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
         playerRef.current.playVideo();
         return;
       }
+      // Always force this through, even if `audio.muted` already reads
+      // false — on slow mobile devices the mount-time autoplay attempt can
+      // still be mid-flight, and we'd rather call play() again (harmless if
+      // already playing) than skip it on a stale read and end up silent.
       const audio = audioRef.current;
-      if (audio && audio.muted) {
+      if (audio) {
         audio.muted = false;
         audio.play().catch(() => {});
       }
