@@ -17,7 +17,6 @@
   --color-gold-300: #f3dca0;
   --color-gold-400: #e3bb6e;
   --color-gold-600: #b6862e;
-  --color-blush-300: #f0c9b8;
   --color-espresso-950: #241711;
   --color-espresso-900: #311f16;
   --color-maroon-700: #7a2f1d;
@@ -29,6 +28,7 @@
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
   --font-script: var(--font-script);
+  --font-yatra: var(--font-yatra);
 
   --color-cream-50: var(--color-cream-50);
   --color-cream-100: var(--color-cream-100);
@@ -45,7 +45,6 @@
   --color-gold-300: var(--color-gold-300);
   --color-gold-400: var(--color-gold-400);
   --color-gold-600: var(--color-gold-600);
-  --color-blush-300: var(--color-blush-300);
   --color-espresso-950: var(--color-espresso-950);
   --color-espresso-900: var(--color-espresso-900);
   --color-maroon-700: var(--color-maroon-700);
@@ -68,6 +67,10 @@ body {
 
 .font-script {
   font-family: var(--font-script), cursive;
+}
+
+.font-yatra {
+  font-family: var(--font-yatra), serif;
 }
 
 .text-gradient-gold {

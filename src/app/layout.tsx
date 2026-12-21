@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Great_Vibes, Mulish } from "next/font/google";
+import { Fraunces, Great_Vibes, Mulish, Yatra_One } from "next/font/google";
 import CursorFollower from "@/components/CursorFollower";
 import "./globals.css";
 
@@ -20,6 +20,12 @@ const mulish = Mulish({
   variable: "--font-body",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800"],
+});
+
+const yatraOne = Yatra_One({
+  variable: "--font-yatra",
+  subsets: ["devanagari", "latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -53,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${greatVibes.variable} ${mulish.variable} h-full scroll-smooth antialiased`}
+      className={`${fraunces.variable} ${greatVibes.variable} ${mulish.variable} ${yatraOne.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#f8efe2] text-[#2b2018]">
         <CursorFollower />
