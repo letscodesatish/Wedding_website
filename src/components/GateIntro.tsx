@@ -34,7 +34,7 @@ const GATE_IMAGE: CSSProperties = {
 };
 
 export default function GateIntro() {
-  const { startSongs } = useMusic();
+  const { startSongs, unlock } = useMusic();
   const [ready, setReady] = useState(false);
   const [stage, setStage] = useState<0 | 1 | 2 | 3>(0);
 
@@ -86,6 +86,7 @@ export default function GateIntro() {
 
   const handleOpen = () => {
     if (stage !== 0) return;
+    unlock();
     setStage(1);
     window.setTimeout(() => {
       setStage(2);
@@ -101,7 +102,7 @@ export default function GateIntro() {
     <AnimatePresence>
       {stage < 3 && (
         <motion.div
-          className="fixed inset-0 z-[120] overflow-hidden select-none cursor-pointer"
+          className="fixed inset-0 z-[150] overflow-hidden select-none cursor-pointer"
           style={{
             paddingTop: "env(safe-area-inset-top)",
             paddingBottom: "env(safe-area-inset-bottom)",

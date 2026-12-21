@@ -62,6 +62,7 @@ type MusicContextValue = {
   muted: boolean;
   toggleMute: () => void;
   startSongs: () => void;
+  unlock: () => void;
 };
 
 const MusicContext = createContext<MusicContextValue | null>(null);
@@ -125,7 +126,10 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
 
   // Keep the active source's muted flag in sync with the toggle, and — only
   // the very first time sound is unlocked — ease the volume in rather than
-  // snapping straight to full, for a gentler reveal.
+  // snapping straight to full. Kept very short on purpose: this first unlock
+  // happens for the Ganesh track, which only has ~1.6s before the gate hands
+  // off to the wedding songs — a slow fade here meant it was still ramping
+  // up from near-silence when it got cut off, so it never sounded audible.
   useEffect(() => {
     mutedRef.current = muted;
     if (modeRef.current === "songs" && playerRef.current) {
@@ -139,43 +143,49 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
     if (!muted && !fadedRef.current) {
       fadedRef.current = true;
       audio.volume = 0;
-      fadeInVolume(audio, 1400);
+      fadeInVolume(audio, 150);
     }
   }, [muted]);
 
   // Browsers only allow audible playback once the page has had a genuine
-  // user gesture. The very first tap/click/key anywhere — including the tap
-  // that opens the gate — unlocks it immediately, synchronously inside that
-  // gesture (required by mobile Safari), never showing an error either way.
-  useEffect(() => {
-    const ensureAudible = () => {
+  // user gesture. Call this synchronously inside any real gesture (required
+  // by mobile Safari) to try to make the active track audible. It's safe to
+  // call repeatedly: a single failed attempt (slow network, audio not
+  // buffered enough yet, a gesture the browser didn't count) no longer
+  // permanently gives up — `unlockedRef` only flips once play() has actually
+  // resolved, so every later tap keeps retrying until it genuinely works.
+  const unlock = useCallback(() => {
+    mutedRef.current = false;
+    setMuted(false);
+    if (modeRef.current === "songs" && playerRef.current) {
+      playerRef.current.unMute();
+      playerRef.current.playVideo();
       unlockedRef.current = true;
-      mutedRef.current = false;
-      setMuted(false);
-      if (modeRef.current === "songs" && playerRef.current) {
-        playerRef.current.unMute();
-        playerRef.current.playVideo();
-        return;
-      }
-      // Always force this through, even if `audio.muted` already reads
-      // false — on slow mobile devices the mount-time autoplay attempt can
-      // still be mid-flight, and we'd rather call play() again (harmless if
-      // already playing) than skip it on a stale read and end up silent.
-      const audio = audioRef.current;
-      if (audio) {
-        audio.muted = false;
-        audio.play().catch(() => {});
-      }
-    };
-    document.addEventListener("pointerdown", ensureAudible, { once: true });
-    document.addEventListener("touchstart", ensureAudible, { once: true });
-    document.addEventListener("keydown", ensureAudible, { once: true });
-    return () => {
-      document.removeEventListener("pointerdown", ensureAudible);
-      document.removeEventListener("touchstart", ensureAudible);
-      document.removeEventListener("keydown", ensureAudible);
-    };
+      return;
+    }
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = false;
+    audio
+      .play()
+      .then(() => {
+        unlockedRef.current = true;
+      })
+      .catch(() => {});
   }, []);
+
+  // The very first tap/click/key anywhere unlocks it — and every one after
+  // that keeps trying, in case the first attempt didn't actually take.
+  useEffect(() => {
+    document.addEventListener("pointerdown", unlock);
+    document.addEventListener("touchstart", unlock);
+    document.addEventListener("keydown", unlock);
+    return () => {
+      document.removeEventListener("pointerdown", unlock);
+      document.removeEventListener("touchstart", unlock);
+      document.removeEventListener("keydown", unlock);
+    };
+  }, [unlock]);
 
   const handleSongEnded = useCallback(() => {
     songIndexRef.current = (songIndexRef.current + 1) % SONG_PLAYLIST.length;
@@ -263,7 +273,7 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <MusicContext.Provider value={{ muted, toggleMute, startSongs }}>
+    <MusicContext.Provider value={{ muted, toggleMute, startSongs, unlock }}>
       <audio ref={audioRef} src="/music/ganesh.mp3" preload="auto" />
       <div
         aria-hidden
