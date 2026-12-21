@@ -172,14 +172,14 @@ export default function GateIntro() {
               </motion.p>
               <motion.p
                 variants={mantraLine}
-                className="font-display text-gold-200 text-base sm:text-xl md:text-2xl leading-snug mt-2"
+                className="font-display text-cream-100 text-base sm:text-xl md:text-2xl leading-snug mt-2"
                 style={{ textShadow: "0 0 10px rgba(227,187,110,0.55)" }}
               >
                 वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।
               </motion.p>
               <motion.p
                 variants={mantraLine}
-                className="font-display text-gold-200 text-base sm:text-xl md:text-2xl leading-snug"
+                className="font-display text-cream-100 text-base sm:text-xl md:text-2xl leading-snug"
                 style={{ textShadow: "0 0 10px rgba(227,187,110,0.55)" }}
               >
                 निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥
