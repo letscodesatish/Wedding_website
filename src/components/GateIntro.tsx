@@ -18,16 +18,17 @@ const mantraLine: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: easeOut } },
 };
 
-// The gate photo's own carved frame, garlands and diyas never move — only
-// the doors themselves (a thin overlay sized to the photo's actual opening)
-// swing open, revealing the very same photo underneath, which already
-// shows Ganesh ji standing in that doorway.
-const OPENING = { left: 32, right: 30, top: 28, bottom: 28 };
-
-const LEAF_TEXTURE: CSSProperties = {
+// The photo's own doors are already shut, meeting at a centre seam — so
+// each half just renders the same full photo via background-size: cover,
+// clipped to 50% width and panned to its own edge. At rest the two halves
+// reconstruct the original photo seamlessly; each can still swing open
+// independently like a real door leaf.
+const GATE_IMAGE: CSSProperties = {
   position: "absolute",
-  inset: 0,
-  backgroundImage: "url(/images/door-leaf.jpg)",
+  top: 0,
+  bottom: 0,
+  width: "200%",
+  backgroundImage: "url(/images/gate.jpg)",
   backgroundSize: "cover",
   backgroundPosition: "center",
 };
@@ -36,13 +37,12 @@ export default function GateIntro() {
   const [ready, setReady] = useState(false);
   const [stage, setStage] = useState<0 | 1 | 2 | 3>(0);
 
-  // Preload the gate photo, the door texture, the mp3 and the Devanagari
-  // font before showing the "open" button — but never block forever if one
-  // of them stalls.
+  // Preload the gate photo, the mp3 and the Devanagari font before showing
+  // the "open" button — but never block forever if one of them stalls.
   useEffect(() => {
     let cancelled = false;
     let settled = 0;
-    const need = 4;
+    const need = 3;
     const markDone = () => {
       settled += 1;
       if (!cancelled && settled >= need) setReady(true);
@@ -52,11 +52,6 @@ export default function GateIntro() {
     gateImg.onload = markDone;
     gateImg.onerror = markDone;
     gateImg.src = "/images/gate.jpg";
-
-    const leafImg = new window.Image();
-    leafImg.onload = markDone;
-    leafImg.onerror = markDone;
-    leafImg.src = "/images/door-leaf.jpg";
 
     const audio = new Audio();
     audio.oncanplaythrough = markDone;
@@ -112,7 +107,7 @@ export default function GateIntro() {
           exit={{ opacity: 0, transition: { duration: 0.15 } }}
           onClick={handleOpen}
         >
-          {/* fallback backdrop, visible only before the photo has painted */}
+          {/* what's revealed once the doors swing away */}
           <div
             className="absolute inset-0"
             style={{
@@ -121,53 +116,32 @@ export default function GateIntro() {
             }}
           />
 
-          {/* the gate photo itself — frame, garlands and diyas, fully static */}
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: "url(/images/gate.jpg)",
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
-          />
-
-          {/* the two doors: a thin overlay sized to the photo's own opening,
-              swinging away in 3D to reveal the same photo (and the Ganesh ji
-              already standing in that doorway) underneath */}
+          {/* the two door leaves, split from the same closed-door photo,
+              swinging open in 3D */}
           <div className="absolute inset-0 z-20" style={{ perspective: 1400 }}>
             <motion.div
-              className="absolute overflow-hidden"
+              className="relative h-full w-1/2 overflow-hidden"
               style={{
-                left: `${OPENING.left}%`,
-                width: `${(100 - OPENING.left - OPENING.right) / 2}%`,
-                top: `${OPENING.top}%`,
-                bottom: `${OPENING.bottom}%`,
                 transformOrigin: "left center",
                 transformStyle: "preserve-3d",
                 backfaceVisibility: "hidden",
-                boxShadow: "2px 0 6px rgba(0,0,0,0.4)",
               }}
-              animate={{ rotateY: opened ? -112 : 0 }}
+              animate={{ rotateY: opened ? -112 : 0, opacity: opened ? 0 : 1 }}
               transition={{ duration: OPEN_MS / 1000, ease: easeOut }}
             >
-              <div style={LEAF_TEXTURE} />
+              <div style={{ ...GATE_IMAGE, left: 0 }} />
             </motion.div>
             <motion.div
-              className="absolute overflow-hidden"
+              className="relative h-full w-1/2 overflow-hidden"
               style={{
-                right: `${OPENING.right}%`,
-                width: `${(100 - OPENING.left - OPENING.right) / 2}%`,
-                top: `${OPENING.top}%`,
-                bottom: `${OPENING.bottom}%`,
                 transformOrigin: "right center",
                 transformStyle: "preserve-3d",
                 backfaceVisibility: "hidden",
-                boxShadow: "-2px 0 6px rgba(0,0,0,0.4)",
               }}
-              animate={{ rotateY: opened ? 112 : 0 }}
+              animate={{ rotateY: opened ? 112 : 0, opacity: opened ? 0 : 1 }}
               transition={{ duration: OPEN_MS / 1000, ease: easeOut }}
             >
-              <div style={{ ...LEAF_TEXTURE, transform: "scaleX(-1)" }} />
+              <div style={{ ...GATE_IMAGE, right: 0 }} />
             </motion.div>
           </div>
 
