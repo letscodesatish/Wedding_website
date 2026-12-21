@@ -22,6 +22,13 @@ export default function Footer() {
 
         <div className="gold-divider w-40 mx-auto my-6" />
 
+        <p className="font-display italic text-lg sm:text-xl text-gold-300/90 max-w-xl mx-auto leading-relaxed">
+          &ldquo;Two hearts, one journey &mdash; hand in hand, today and
+          always.&rdquo;
+        </p>
+
+        <div className="gold-divider w-40 mx-auto my-6" />
+
         <p className="text-xs sm:text-sm text-cream-50/50 flex items-center justify-center gap-1.5">
           Made with <Heart size={13} className="text-gold-400 fill-gold-400" />{" "}
           for {couple.groom.name} &amp; {couple.bride.name}

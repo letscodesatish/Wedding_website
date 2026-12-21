@@ -43,6 +43,7 @@ export type WeddingEvent = {
   venue: string;
   dress: string;
   icon: "sun" | "music" | "flame" | "sparkles";
+  theme: "haldi" | "sangeet" | "wedding" | "reception";
   note?: string;
 };
 
@@ -56,6 +57,7 @@ export const events: WeddingEvent[] = [
     venue: venue.name,
     dress: "Yellow / Traditional Attire",
     icon: "sun",
+    theme: "haldi",
   },
   {
     id: "sangeet",
@@ -66,6 +68,7 @@ export const events: WeddingEvent[] = [
     venue: venue.name,
     dress: "Festive Glam",
     icon: "music",
+    theme: "sangeet",
   },
   {
     id: "pheras",
@@ -76,6 +79,7 @@ export const events: WeddingEvent[] = [
     venue: venue.name,
     dress: "Traditional Wedding Attire",
     icon: "flame",
+    theme: "wedding",
   },
   {
     id: "reception",
@@ -86,6 +90,7 @@ export const events: WeddingEvent[] = [
     venue: venue.name,
     dress: "Elegant Evening Wear",
     icon: "sparkles",
+    theme: "reception",
   },
 ];
 

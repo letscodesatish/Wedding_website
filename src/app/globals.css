@@ -227,6 +227,40 @@ body {
   cursor: none !important;
 }
 
+@keyframes bulbTwinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+.bulb-twinkle {
+  animation: bulbTwinkle 2.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(230%);
+  }
+}
+.shimmer-sweep {
+  animation: shimmerSweep 5.5s ease-in-out infinite;
+}
+
+.card-anim-paused .bulb-twinkle,
+.card-anim-paused .shimmer-sweep {
+  animation-play-state: paused;
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;

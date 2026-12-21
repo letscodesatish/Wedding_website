@@ -1,4 +1,7 @@
-import type { ComponentType } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type ComponentType } from "react";
+import Image from "next/image";
 import { Sun, Music2, Flame, Sparkles, MapPin, Clock, Shirt } from "lucide-react";
 import { events, venue, couple, type WeddingEvent } from "@/data/wedding";
 import SectionHeading from "./SectionHeading";
@@ -6,6 +9,7 @@ import Reveal from "./Reveal";
 import TiltCard from "./TiltCard";
 import FlowerSprinkle from "./decor/FlowerSprinkle";
 import SectionPhotoWash from "./decor/SectionPhotoWash";
+import FloralCorner from "./decor/FloralCorner";
 
 const ICONS: Record<WeddingEvent["icon"], ComponentType<{ size?: number; className?: string }>> = {
   sun: Sun,
@@ -20,6 +24,278 @@ const BADGE_EMOJI: Record<WeddingEvent["icon"], string> = {
   flame: "🔥",
   sparkles: "🎉",
 };
+
+type ThemeKey = WeddingEvent["theme"];
+
+const THEME: Record<
+  ThemeKey,
+  {
+    background: string;
+    frame: string;
+    name: string;
+    dateLabel: string;
+    detailText: string;
+    detailIcon: string;
+    iconCircle: string;
+    iconColor: string;
+    iconImage?: string;
+    extraClass: string;
+  }
+> = {
+  haldi: {
+    background: "linear-gradient(160deg, #ffd23f 0%, #f9a620 100%)",
+    frame: "inset 0 0 0 1.5px rgba(122,47,29,0.35)",
+    name: "text-ink-900",
+    dateLabel: "text-[#7a3e0a]",
+    detailText: "text-ink-900/80",
+    detailIcon: "text-[#9a4e23]",
+    iconCircle: "linear-gradient(140deg, #f9a620, #e8590c)",
+    iconColor: "text-cream-50",
+    iconImage: "/images/events/haldi.jpg",
+    extraClass: "",
+  },
+  sangeet: {
+    background: "linear-gradient(160deg, #1b130f 0%, #0f0b08 100%)",
+    frame: "inset 0 0 0 1.5px rgba(227,187,110,0.4)",
+    name: "text-gold-300",
+    dateLabel: "text-gold-400",
+    detailText: "text-cream-100/85",
+    detailIcon: "text-gold-400",
+    iconCircle: "linear-gradient(140deg, var(--color-gold-300), var(--color-gold-600))",
+    iconColor: "text-ink-900",
+    iconImage: "/images/events/sangeet.jpg",
+    extraClass: "",
+  },
+  wedding: {
+    background: "linear-gradient(165deg, #fffdf7 0%, #f6ecd9 100%)",
+    frame: "inset 0 0 0 1.5px rgba(182,134,46,0.4)",
+    name: "text-ink-900",
+    dateLabel: "text-maroon-700",
+    detailText: "text-ink-700",
+    detailIcon: "text-maroon-700",
+    iconCircle: "linear-gradient(140deg, var(--color-gold-300), var(--color-gold-600))",
+    iconColor: "text-maroon-700",
+    iconImage: "/images/events/wedding.jpg",
+    extraClass: "bg-grain",
+  },
+  reception: {
+    background: "linear-gradient(160deg, #5a1a24 0%, #7a2f1d 100%)",
+    frame: "inset 0 0 0 1.5px rgba(227,187,110,0.45)",
+    name: "text-gold-300",
+    dateLabel: "text-gold-400",
+    detailText: "text-cream-100/85",
+    detailIcon: "text-gold-400",
+    iconCircle: "linear-gradient(140deg, var(--color-gold-300), var(--color-gold-600))",
+    iconColor: "text-maroon-700",
+    iconImage: "/images/events/reception.jpg",
+    extraClass: "",
+  },
+};
+
+function HaldiDecor() {
+  const flagColors = [
+    "#d6336c", "#0f9b8e", "#f76707", "#2f9e44", "#e03131",
+    "#d6336c", "#0f9b8e", "#f76707", "#2f9e44", "#e03131",
+  ];
+  return (
+    <div className="absolute inset-0 z-[1] pointer-events-none" aria-hidden>
+      <svg
+        viewBox="0 0 200 18"
+        preserveAspectRatio="none"
+        className="absolute top-0 left-0 w-full h-5 sm:h-6 opacity-90"
+      >
+        {flagColors.map((c, i) => {
+          const w = 20;
+          const x = i * w;
+          return <polygon key={i} points={`${x},0 ${x + w},0 ${x + w / 2},16`} fill={c} />;
+        })}
+      </svg>
+      <span className="absolute left-[8%] top-[20%] text-sm opacity-70">🌼</span>
+      <span className="absolute right-[10%] top-[28%] text-xs opacity-60">🌼</span>
+      <span className="absolute left-[14%] bottom-[16%] text-xs opacity-50">✨</span>
+      <span className="absolute right-[16%] bottom-[22%] text-sm opacity-60">✨</span>
+      <span className="absolute left-[46%] top-[16%] w-1.5 h-1.5 rounded-full bg-[#e03131] opacity-60" />
+      <span className="absolute right-[28%] top-[38%] w-1.5 h-1.5 rounded-full bg-[#0f9b8e] opacity-60" />
+      <span className="absolute left-[30%] bottom-[30%] w-1.5 h-1.5 rounded-full bg-[#f76707] opacity-60" />
+    </div>
+  );
+}
+
+function SangeetDecor() {
+  const bulbs = [
+    { x: 6, y: 6 }, { x: 20, y: 13 }, { x: 35, y: 17 }, { x: 50, y: 19 },
+    { x: 65, y: 17 }, { x: 80, y: 13 }, { x: 94, y: 6 },
+  ];
+  return (
+    <div className="absolute inset-0 z-[1] pointer-events-none" aria-hidden>
+      <svg
+        viewBox="0 0 100 22"
+        preserveAspectRatio="none"
+        className="absolute top-0 left-0 w-full h-8 sm:h-9 opacity-90"
+      >
+        <path d="M2,4 Q50,24 98,4" stroke="#8a6327" strokeWidth="0.5" fill="none" opacity="0.55" />
+        {bulbs.map((b, i) => (
+          <circle
+            key={i}
+            cx={b.x}
+            cy={b.y}
+            r="2"
+            fill="#f3dca0"
+            className="bulb-twinkle"
+            style={{ animationDelay: `${i * 0.35}s` }}
+          />
+        ))}
+      </svg>
+      <span className="bulb-twinkle absolute left-[12%] top-[55%] w-1 h-1 rounded-full bg-gold-300" style={{ animationDelay: "0.2s" }} />
+      <span className="bulb-twinkle absolute right-[14%] top-[62%] w-1 h-1 rounded-full bg-gold-300" style={{ animationDelay: "1.1s" }} />
+      <span className="bulb-twinkle absolute left-[22%] bottom-[18%] w-1 h-1 rounded-full bg-gold-300" style={{ animationDelay: "1.8s" }} />
+      <span className="bulb-twinkle absolute right-[26%] bottom-[24%] w-1 h-1 rounded-full bg-gold-300" style={{ animationDelay: "0.7s" }} />
+    </div>
+  );
+}
+
+function WeddingDecor() {
+  return (
+    <div className="absolute inset-0 z-[1] pointer-events-none" aria-hidden>
+      <svg
+        viewBox="0 0 120 150"
+        className="absolute left-1/2 top-3 -translate-x-1/2 w-24 sm:w-28 opacity-[0.16] text-gold-600"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      >
+        <path d="M8,148 V68 Q8,18 60,13 Q112,18 112,68 V148" />
+        <path d="M26,148 V72 Q26,32 60,29 Q94,32 94,72 V148" opacity="0.7" />
+        <path d="M60,13 L60,4 M52,8 L68,8" />
+      </svg>
+      <span className="absolute left-1/2 top-[38%] -translate-x-1/2 text-base opacity-70">🪔</span>
+    </div>
+  );
+}
+
+function ReceptionDecor() {
+  return (
+    <div className="absolute inset-0 z-[1] pointer-events-none" aria-hidden>
+      <FloralCorner className="absolute top-2 left-2 w-10 h-10 text-gold-400/70" />
+      <FloralCorner className="absolute top-2 right-2 w-10 h-10 text-gold-400/70 -scale-x-100" />
+      <FloralCorner className="absolute bottom-2 left-2 w-10 h-10 text-gold-400/70 -scale-y-100" />
+      <FloralCorner className="absolute bottom-2 right-2 w-10 h-10 text-gold-400/70 -scale-x-100 -scale-y-100" />
+      <div
+        className="shimmer-sweep absolute top-0 left-0 h-full w-1/3"
+        style={{
+          background: "linear-gradient(100deg, transparent, rgba(243,220,160,0.22), transparent)",
+        }}
+      />
+      <span className="bulb-twinkle absolute left-[18%] top-[20%] text-gold-300 text-xs" style={{ animationDelay: "0.3s" }}>✦</span>
+      <span className="bulb-twinkle absolute right-[20%] top-[30%] text-gold-300 text-[10px]" style={{ animationDelay: "1.4s" }}>✦</span>
+      <span className="bulb-twinkle absolute left-[30%] bottom-[22%] text-gold-300 text-xs" style={{ animationDelay: "0.9s" }}>✦</span>
+      <span className="bulb-twinkle absolute right-[32%] bottom-[16%] text-gold-300 text-[10px]" style={{ animationDelay: "1.9s" }}>✦</span>
+    </div>
+  );
+}
+
+const DECOR: Record<ThemeKey, ComponentType> = {
+  haldi: HaldiDecor,
+  sangeet: SangeetDecor,
+  wedding: WeddingDecor,
+  reception: ReceptionDecor,
+};
+
+function useCardInView<T extends HTMLElement>() {
+  const ref = useRef<T | null>(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, inView };
+}
+
+function EventCard({ ev, index }: { ev: WeddingEvent; index: number }) {
+  const Icon = ICONS[ev.icon];
+  const theme = THEME[ev.theme];
+  const Decor = DECOR[ev.theme];
+  const { ref, inView } = useCardInView<HTMLDivElement>();
+
+  return (
+    <Reveal delay={index * 0.08}>
+      <div ref={ref} className={`h-full ${inView ? "" : "card-anim-paused"}`}>
+        <TiltCard
+          intensity={8}
+          className={`relative h-full rounded-[1.75rem] overflow-hidden shadow-[0_18px_40px_-18px_rgba(36,23,17,0.35)] p-8 sm:p-10 ${theme.extraClass}`}
+        >
+          <div
+            className="absolute inset-0 z-0"
+            style={{ background: theme.background, boxShadow: theme.frame }}
+          />
+          <Decor />
+
+          <div className="relative z-10 flex h-full flex-col items-center text-center">
+            <span className="absolute top-0 right-0 flex items-center justify-center w-7 h-7 rounded-full bg-ink-900 font-script text-[10px] text-gold-300 ring-2 ring-cream-50/30">
+              A&amp;S
+            </span>
+
+            <div className="relative w-20 h-20 mb-5">
+              {theme.iconImage ? (
+                <div className="relative w-20 h-20 rounded-full overflow-hidden shadow-[0_10px_24px_-8px_rgba(0,0,0,0.4)] ring-2 ring-white/70">
+                  <Image
+                    src={theme.iconImage}
+                    alt={ev.name}
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                  />
+                </div>
+              ) : (
+                <div
+                  className="w-20 h-20 rounded-full flex items-center justify-center shadow-[0_10px_24px_-8px_rgba(0,0,0,0.4)]"
+                  style={{ background: theme.iconCircle }}
+                >
+                  <Icon size={30} className={theme.iconColor} />
+                </div>
+              )}
+              <span className="absolute -bottom-1.5 -right-1.5 flex items-center justify-center w-7 h-7 rounded-full bg-cream-50 text-base shadow-[0_6px_14px_-4px_rgba(36,23,17,0.35)] ring-2 ring-cream-100">
+                {BADGE_EMOJI[ev.icon]}
+              </span>
+            </div>
+
+            <h3 className={`font-display text-2xl sm:text-3xl font-semibold ${theme.name}`}>
+              {ev.name}
+            </h3>
+            <p className={`mt-1 text-sm font-semibold uppercase tracking-wide ${theme.dateLabel}`}>
+              {ev.dateLabel}
+            </p>
+
+            <div className="gold-divider w-16 my-5" />
+
+            <div className={`space-y-2.5 text-base w-full ${theme.detailText}`}>
+              <p className="flex items-center justify-center gap-2">
+                <Clock size={16} className={`${theme.detailIcon} shrink-0`} />
+                <span>{ev.time}</span>
+              </p>
+              <p className="flex items-center justify-center gap-2">
+                <MapPin size={16} className={`${theme.detailIcon} shrink-0`} />
+                <span>{ev.venue}</span>
+              </p>
+              <p className="flex items-center justify-center gap-2">
+                <Shirt size={16} className={`${theme.detailIcon} shrink-0`} />
+                <span>{ev.dress}</span>
+              </p>
+            </div>
+          </div>
+        </TiltCard>
+      </div>
+    </Reveal>
+  );
+}
 
 export default function Events() {
   return (
@@ -42,60 +318,10 @@ export default function Events() {
           />
         </Reveal>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          {events.map((ev, i) => {
-            const Icon = ICONS[ev.icon];
-            return (
-              <Reveal key={ev.id} delay={i * 0.08}>
-                <TiltCard
-                  intensity={8}
-                  className="relative h-full rounded-[1.75rem] bg-cream-50 shadow-[0_18px_40px_-18px_rgba(36,23,17,0.3)] p-6 sm:p-7 flex flex-col items-center text-center"
-                >
-                  <span className="absolute top-4 right-4 flex items-center justify-center w-7 h-7 rounded-full bg-ink-900 font-script text-[10px] text-gold-300">
-                    A&amp;S
-                  </span>
-
-                  <div className="relative w-16 h-16 mb-5">
-                    <div
-                      className="w-16 h-16 rounded-full flex items-center justify-center shadow-[0_10px_24px_-8px_rgba(154,78,35,0.5)]"
-                      style={{
-                        background:
-                          "linear-gradient(140deg, var(--color-terracotta-600), var(--color-gold-400))",
-                      }}
-                    >
-                      <Icon size={26} className="text-cream-50" />
-                    </div>
-                    <span className="absolute -bottom-1.5 -right-1.5 flex items-center justify-center w-7 h-7 rounded-full bg-cream-50 text-base shadow-[0_6px_14px_-4px_rgba(36,23,17,0.35)] ring-2 ring-cream-100">
-                      {BADGE_EMOJI[ev.icon]}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-xl font-semibold text-ink-900">
-                    {ev.name}
-                  </h3>
-                  <p className="mt-1 text-sm text-terracotta-600 font-semibold uppercase tracking-wide">
-                    {ev.dateLabel}
-                  </p>
-
-                  <div className="gold-divider w-14 my-4" />
-
-                  <div className="space-y-2 text-sm text-ink-500 w-full">
-                    <p className="flex items-center justify-center gap-2">
-                      <Clock size={15} className="text-terracotta-500 shrink-0" />
-                      <span>{ev.time}</span>
-                    </p>
-                    <p className="flex items-center justify-center gap-2">
-                      <MapPin size={15} className="text-terracotta-500 shrink-0" />
-                      <span>{ev.venue}</span>
-                    </p>
-                    <p className="flex items-center justify-center gap-2">
-                      <Shirt size={15} className="text-terracotta-500 shrink-0" />
-                      <span>{ev.dress}</span>
-                    </p>
-                  </div>
-                </TiltCard>
-              </Reveal>
-            );
-          })}
+        <div className="mx-auto max-w-[1000px] grid grid-cols-1 sm:grid-cols-2 gap-8">
+          {events.map((ev, i) => (
+            <EventCard key={ev.id} ev={ev} index={i} />
+          ))}
         </div>
 
         <Reveal delay={0.3} className="mt-12 text-center">

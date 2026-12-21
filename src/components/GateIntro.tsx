@@ -111,15 +111,6 @@ export default function GateIntro() {
           exit={{ opacity: 0, transition: { duration: 0.15 } }}
           onClick={handleOpen}
         >
-          {/* what's revealed once the doors swing away */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse at 50% 28%, var(--color-maroon-700) 0%, var(--color-espresso-950) 100%)",
-            }}
-          />
-
           {/* the two door leaves, split from the same closed-door photo,
               swinging open in 3D */}
           <div className="absolute inset-0 flex z-20" style={{ perspective: 1400 }}>
