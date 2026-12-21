@@ -38,12 +38,14 @@ export default function GateIntro() {
   const [ready, setReady] = useState(false);
   const [stage, setStage] = useState<0 | 1 | 2 | 3>(0);
 
-  // Preload the gate photo, the mp3 and the Devanagari font before showing
-  // the "open" button — but never block forever if one of them stalls.
+  // Preload the gate photo and the Devanagari font before showing the
+  // "open" button — but never block forever if one of them stalls. (The
+  // gate's music is a YouTube embed, handled by MusicProvider — it loads
+  // independently and never gates this spinner.)
   useEffect(() => {
     let cancelled = false;
     let settled = 0;
-    const need = 3;
+    const need = 2;
     const markDone = () => {
       settled += 1;
       if (!cancelled && settled >= need) setReady(true);
@@ -53,13 +55,6 @@ export default function GateIntro() {
     gateImg.onload = markDone;
     gateImg.onerror = markDone;
     gateImg.src = "/images/gate.jpg";
-
-    const audio = new Audio();
-    audio.oncanplaythrough = markDone;
-    audio.onerror = markDone;
-    audio.preload = "auto";
-    audio.src = "/music/ganesh.mp3";
-    audio.load();
 
     if (typeof document !== "undefined" && "fonts" in document) {
       document.fonts.ready.then(markDone, markDone);

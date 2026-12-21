@@ -10,6 +10,9 @@ import {
   type ReactNode,
 } from "react";
 
+// Plays while the gate is closed/opening, looping until the handoff below.
+const GATE_VIDEO_ID = "-hhYkquKovY";
+
 // The two wedding songs, played one after another, looping, once the gate
 // has opened onto the landing page.
 const SONG_PLAYLIST = ["j02TgIBr2Nw", "v1rRI4GYTdY"];
@@ -75,131 +78,35 @@ export function useMusic() {
   return ctx;
 }
 
-function fadeInVolume(audio: HTMLAudioElement, durationMs: number) {
-  const start = performance.now();
-  const from = audio.volume;
-  const step = (now: number) => {
-    const t = Math.min(1, (now - start) / durationMs);
-    audio.volume = from + (1 - from) * t;
-    if (t < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
 export default function MusicProvider({ children }: { children: ReactNode }) {
   const [muted, setMuted] = useState(true);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const fadedRef = useRef(false);
   const mutedRef = useRef(true);
-  const modeRef = useRef<"ganesh" | "songs">("ganesh");
-  const unlockedRef = useRef(false);
+  const modeRef = useRef<"gate" | "songs">("gate");
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayer | null>(null);
   const songIndexRef = useRef(0);
   const readyRef = useRef(false);
 
-  // Try genuinely audible autoplay the moment the app mounts. Most browsers
-  // block this, which is fine — it costs nothing to try, and the fallback
-  // below keeps the track silently looping (buffered and ready) until a
-  // real interaction arrives. This promise can settle well after a user has
-  // already tapped (slow devices, slow hydration) — guard it with
-  // `unlockedRef` so it never stomps back over a gesture-driven unmute that
-  // already happened in the meantime.
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.loop = true;
-    audio.volume = 0;
-    audio.muted = false;
-    audio
-      .play()
-      .then(() => {
-        if (!unlockedRef.current) setMuted(false);
-      })
-      .catch(() => {
-        if (unlockedRef.current) return;
-        audio.muted = true;
-        audio.play().catch(() => {});
-      });
-  }, []);
-
-  // Keep the active source's muted flag in sync with the toggle, and — only
-  // the very first time sound is unlocked — ease the volume in rather than
-  // snapping straight to full. Kept very short on purpose: this first unlock
-  // happens for the Ganesh track, which only has ~1.6s before the gate hands
-  // off to the wedding songs — a slow fade here meant it was still ramping
-  // up from near-silence when it got cut off, so it never sounded audible.
-  useEffect(() => {
-    mutedRef.current = muted;
-    if (modeRef.current === "songs" && playerRef.current) {
-      if (muted) playerRef.current.mute();
-      else playerRef.current.unMute();
-      return;
-    }
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.muted = muted;
-    if (!muted && !fadedRef.current) {
-      fadedRef.current = true;
-      audio.volume = 0;
-      fadeInVolume(audio, 150);
-    }
-  }, [muted]);
-
-  // Browsers only allow audible playback once the page has had a genuine
-  // user gesture. Call this synchronously inside any real gesture (required
-  // by mobile Safari) to try to make the active track audible. It's safe to
-  // call repeatedly: a single failed attempt (slow network, audio not
-  // buffered enough yet, a gesture the browser didn't count) no longer
-  // permanently gives up — `unlockedRef` only flips once play() has actually
-  // resolved, so every later tap keeps retrying until it genuinely works.
-  const unlock = useCallback(() => {
-    mutedRef.current = false;
-    setMuted(false);
-    if (modeRef.current === "songs" && playerRef.current) {
-      playerRef.current.unMute();
-      playerRef.current.playVideo();
-      unlockedRef.current = true;
-      return;
-    }
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.muted = false;
-    audio
-      .play()
-      .then(() => {
-        unlockedRef.current = true;
-      })
-      .catch(() => {});
-  }, []);
-
-  // The very first tap/click/key anywhere unlocks it — and every one after
-  // that keeps trying, in case the first attempt didn't actually take.
-  useEffect(() => {
-    document.addEventListener("pointerdown", unlock);
-    document.addEventListener("touchstart", unlock);
-    document.addEventListener("keydown", unlock);
-    return () => {
-      document.removeEventListener("pointerdown", unlock);
-      document.removeEventListener("touchstart", unlock);
-      document.removeEventListener("keydown", unlock);
-    };
-  }, [unlock]);
-
   const handleSongEnded = useCallback(() => {
     songIndexRef.current = (songIndexRef.current + 1) % SONG_PLAYLIST.length;
     playerRef.current?.loadVideoById(SONG_PLAYLIST[songIndexRef.current]);
   }, []);
 
-  const createSongsPlayer = useCallback(() => {
+  // Create a single YouTube player the moment the app mounts, starting on
+  // the gate's track (muted — audible autoplay needs a real gesture, which
+  // `unlock` below supplies). It stays alive for the whole visit: reaching
+  // the landing page just swaps its video instead of creating a new player.
+  useEffect(() => {
     const createPlayer = () => {
       if (!mountRef.current || playerRef.current) return;
       playerRef.current = new window.YT!.Player(mountRef.current, {
-        videoId: SONG_PLAYLIST[0],
+        videoId: GATE_VIDEO_ID,
         playerVars: {
           autoplay: 1,
-          mute: mutedRef.current ? 1 : 0,
+          mute: 1,
+          loop: 1,
+          playlist: GATE_VIDEO_ID,
           controls: 0,
           disablekb: 1,
           modestbranding: 1,
@@ -213,15 +120,22 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
             readyRef.current = true;
             if (mutedRef.current) e.target.mute();
             else e.target.unMute();
+            if (modeRef.current === "songs") {
+              e.target.loadVideoById(SONG_PLAYLIST[songIndexRef.current]);
+            }
             e.target.playVideo();
           },
           onStateChange: (e) => {
-            if (window.YT && e.data === window.YT.PlayerState.ENDED) {
+            if (
+              window.YT &&
+              e.data === window.YT.PlayerState.ENDED &&
+              modeRef.current === "songs"
+            ) {
               handleSongEnded();
             }
           },
           onError: () => {
-            handleSongEnded();
+            if (modeRef.current === "songs") handleSongEnded();
           },
         },
       });
@@ -229,43 +143,69 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
 
     if (window.YT && window.YT.Player) {
       createPlayer();
-      return;
+    } else {
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        prevReady?.();
+        createPlayer();
+      };
+      if (!document.getElementById("youtube-iframe-api")) {
+        const tag = document.createElement("script");
+        tag.id = "youtube-iframe-api";
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.body.appendChild(tag);
+      }
     }
-    const prevReady = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      prevReady?.();
-      createPlayer();
-    };
-    if (!document.getElementById("youtube-iframe-api")) {
-      const tag = document.createElement("script");
-      tag.id = "youtube-iframe-api";
-      tag.src = "https://www.youtube.com/iframe_api";
-      document.body.appendChild(tag);
-    }
-  }, [handleSongEnded]);
 
-  // Called once the gate has opened onto the landing page: the Ganesh track
-  // hands off to the two wedding songs, which then loop between themselves
-  // for the rest of the visit.
-  const startSongs = useCallback(() => {
-    modeRef.current = "songs";
-    songIndexRef.current = 0;
-    audioRef.current?.pause();
-    if (!playerRef.current) {
-      createSongsPlayer();
-    } else if (readyRef.current) {
-      playerRef.current.loadVideoById(SONG_PLAYLIST[0]);
-      if (!mutedRef.current) playerRef.current.unMute();
-      playerRef.current.playVideo();
-    }
-  }, [createSongsPlayer]);
-
-  useEffect(() => {
     return () => {
       playerRef.current?.destroy?.();
       playerRef.current = null;
       readyRef.current = false;
     };
+  }, [handleSongEnded]);
+
+  // Keep the player's mute state in sync with the toggle.
+  useEffect(() => {
+    mutedRef.current = muted;
+    if (!playerRef.current || !readyRef.current) return;
+    if (muted) playerRef.current.mute();
+    else playerRef.current.unMute();
+  }, [muted]);
+
+  // Browsers only allow audible playback once the page has had a genuine
+  // user gesture. Call this synchronously inside any real gesture (required
+  // by mobile Safari) to try to make the active track audible. Safe to call
+  // repeatedly — every tap/key keeps retrying until the player is actually
+  // ready and unmuted.
+  const unlock = useCallback(() => {
+    mutedRef.current = false;
+    setMuted(false);
+    if (playerRef.current && readyRef.current) {
+      playerRef.current.unMute();
+      playerRef.current.playVideo();
+    }
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener("pointerdown", unlock);
+    document.addEventListener("touchstart", unlock);
+    document.addEventListener("keydown", unlock);
+    return () => {
+      document.removeEventListener("pointerdown", unlock);
+      document.removeEventListener("touchstart", unlock);
+      document.removeEventListener("keydown", unlock);
+    };
+  }, [unlock]);
+
+  // Called once the gate has opened onto the landing page: swaps the same
+  // player over to the two wedding songs, which then loop between
+  // themselves for the rest of the visit.
+  const startSongs = useCallback(() => {
+    modeRef.current = "songs";
+    songIndexRef.current = 0;
+    if (playerRef.current && readyRef.current) {
+      playerRef.current.loadVideoById(SONG_PLAYLIST[0]);
+    }
   }, []);
 
   const toggleMute = useCallback(() => {
@@ -274,7 +214,6 @@ export default function MusicProvider({ children }: { children: ReactNode }) {
 
   return (
     <MusicContext.Provider value={{ muted, toggleMute, startSongs, unlock }}>
-      <audio ref={audioRef} src="/music/ganesh.mp3" preload="auto" />
       <div
         aria-hidden
         style={{
