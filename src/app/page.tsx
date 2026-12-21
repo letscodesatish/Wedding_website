@@ -1,4 +1,5 @@
 import Cover from "@/components/Cover";
+import GateIntro from "@/components/GateIntro";
 import GaneshIntro from "@/components/GaneshIntro";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
@@ -14,6 +15,7 @@ import MusicProvider from "@/components/MusicProvider";
 export default function Home() {
   return (
     <MusicProvider>
+      <GateIntro />
       <GaneshIntro />
       <Cover />
       <Navbar />
