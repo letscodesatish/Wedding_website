@@ -44,7 +44,8 @@ const THEME: Record<
 > = {
   haldi: {
     background:
-      "linear-gradient(135deg, #ffd6e4 0%, #ffe3b8 22%, #fff3b0 42%, #d7f3e6 62%, #ddd3f7 80%, #cfe3ff 100%)",
+      "linear-gradient(180deg, rgba(255,253,247,0.5) 0%, rgba(255,253,247,0.8) 55%, rgba(255,250,235,0.9) 100%)",
+    backgroundImage: "/images/events/haldi-carnival.jpg",
     frame: "inset 0 0 0 1.5px rgba(122,47,29,0.3)",
     name: "text-ink-900",
     dateLabel: "text-maroon-700",
@@ -57,7 +58,8 @@ const THEME: Record<
   },
   sangeet: {
     background:
-      "radial-gradient(ellipse 120% 70% at 50% -5%, rgba(126,146,224,0.35), transparent 60%), linear-gradient(165deg, #121b45 0%, #0a1033 45%, #05081a 100%)",
+      "linear-gradient(180deg, rgba(10,16,51,0.55) 0%, rgba(10,16,51,0.68) 50%, rgba(5,8,26,0.85) 100%)",
+    backgroundImage: "/images/events/sangeet-night.jpg",
     frame: "inset 0 0 0 1.5px rgba(227,187,110,0.4)",
     name: "text-gold-300",
     dateLabel: "text-gold-400",
@@ -99,12 +101,13 @@ const THEME: Record<
 };
 
 function HaldiDecor() {
-  // The "funky formal" recommended palette from the reference mood board.
-  const palette = [
+  // The real rainbow-arch/aisle photo now sits behind the card, so this
+  // just adds the bunting and confetti touches that photo doesn't have.
+  const flagColors = [
     "#d6336c", "#f76707", "#c0ca33", "#fbc02d",
     "#0f9b8e", "#7e57c2", "#3949ab", "#e03131",
+    "#d6336c", "#f76707", "#c0ca33", "#fbc02d",
   ];
-  const flagColors = [...palette, ...palette];
   return (
     <div className="absolute inset-0 z-[1] pointer-events-none" aria-hidden>
       <svg
@@ -118,80 +121,28 @@ function HaldiDecor() {
           return <polygon key={i} points={`${x},0 ${x + w},0 ${x + w / 2},16`} fill={c} />;
         })}
       </svg>
-      {/* a swirl of colour along the base, echoing the rainbow aisle carpet */}
-      <svg
-        viewBox="0 0 200 50"
-        preserveAspectRatio="none"
-        className="absolute bottom-0 left-0 w-full h-[22%] opacity-60"
-      >
-        {palette.map((c, i) => (
-          <path
-            key={c}
-            d={`M-10,${8 + i * 5} Q 40,${-2 + i * 5} 90,${8 + i * 5} T 210,${8 + i * 5}`}
-            stroke={c}
-            strokeWidth="4.5"
-            strokeLinecap="round"
-            fill="none"
-          />
-        ))}
-      </svg>
       <span className="absolute left-[8%] top-[20%] text-sm opacity-70">🌼</span>
       <span className="absolute right-[10%] top-[28%] text-xs opacity-60">🌼</span>
       <span className="absolute left-[14%] bottom-[20%] text-xs opacity-50">✨</span>
       <span className="absolute right-[16%] bottom-[26%] text-sm opacity-60">✨</span>
       <span className="absolute left-[46%] top-[16%] w-1.5 h-1.5 rounded-full bg-[#e03131] opacity-60" />
       <span className="absolute right-[28%] top-[38%] w-1.5 h-1.5 rounded-full bg-[#0f9b8e] opacity-60" />
-      <span className="absolute left-[30%] bottom-[34%] w-1.5 h-1.5 rounded-full bg-[#f76707] opacity-60" />
-      <span className="absolute right-[40%] top-[48%] w-1.5 h-1.5 rounded-full bg-[#7e57c2] opacity-55" />
-      <span className="absolute left-[20%] top-[46%] w-1.5 h-1.5 rounded-full bg-[#3949ab] opacity-50" />
     </div>
   );
 }
 
 function SangeetDecor() {
-  const bulbs = [
-    { x: 6, y: 6 }, { x: 20, y: 13 }, { x: 35, y: 17 }, { x: 50, y: 19 },
-    { x: 65, y: 17 }, { x: 80, y: 13 }, { x: 94, y: 6 },
-  ];
-  // A scattered field of tiny stars for the "sizzling stars night" sky,
-  // plus a couple of purple floral sparkles echoing the reference photo.
+  // The real "sizzling stars" photo already has its own chandeliers, fairy
+  // lights and stars, so this just adds a few extra twinkling points for a
+  // touch of motion the static photo can't provide.
   const stars = [
-    { x: "10%", y: "48%", size: "text-[10px]", delay: "0.1s" },
-    { x: "88%", y: "44%", size: "text-xs", delay: "1.3s" },
-    { x: "50%", y: "40%", size: "text-[10px]", delay: "0.6s" },
-    { x: "28%", y: "62%", size: "text-xs", delay: "1.9s" },
-    { x: "70%", y: "66%", size: "text-[10px]", delay: "1.0s" },
-    { x: "18%", y: "30%", size: "text-[10px]", delay: "2.2s" },
-    { x: "80%", y: "28%", size: "text-xs", delay: "0.4s" },
+    { x: "10%", y: "30%", size: "text-[10px]", delay: "0.1s" },
+    { x: "88%", y: "26%", size: "text-xs", delay: "1.3s" },
+    { x: "20%", y: "58%", size: "text-[10px]", delay: "0.6s" },
+    { x: "80%", y: "62%", size: "text-xs", delay: "1.9s" },
   ];
   return (
     <div className="absolute inset-0 z-[1] pointer-events-none" aria-hidden>
-      {/* soft spotlight glow, echoing the beam of light in the reference photo */}
-      <div
-        className="absolute left-1/2 top-0 -translate-x-1/2 w-2/3 h-2/3"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 100% at 50% 0%, rgba(243,220,160,0.16), transparent 70%)",
-        }}
-      />
-      <svg
-        viewBox="0 0 100 22"
-        preserveAspectRatio="none"
-        className="absolute top-0 left-0 w-full h-8 sm:h-9 opacity-90"
-      >
-        <path d="M2,4 Q50,24 98,4" stroke="#8a6327" strokeWidth="0.5" fill="none" opacity="0.55" />
-        {bulbs.map((b, i) => (
-          <circle
-            key={i}
-            cx={b.x}
-            cy={b.y}
-            r="2"
-            fill="#f3dca0"
-            className="bulb-twinkle"
-            style={{ animationDelay: `${i * 0.35}s` }}
-          />
-        ))}
-      </svg>
       {stars.map((s, i) => (
         <span
           key={i}
@@ -201,8 +152,6 @@ function SangeetDecor() {
           ✦
         </span>
       ))}
-      <span className="absolute left-[6%] bottom-[10%] text-sm opacity-50 text-[#b985d8]">✧</span>
-      <span className="absolute right-[7%] top-[18%] text-xs opacity-50 text-[#b985d8]">✧</span>
     </div>
   );
 }
