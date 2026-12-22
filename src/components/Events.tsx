@@ -9,7 +9,6 @@ import Reveal from "./Reveal";
 import TiltCard from "./TiltCard";
 import FlowerSprinkle from "./decor/FlowerSprinkle";
 import SectionPhotoWash from "./decor/SectionPhotoWash";
-import FloralCorner from "./decor/FloralCorner";
 
 const ICONS: Record<WeddingEvent["icon"], ComponentType<{ size?: number; className?: string }>> = {
   sun: Sun,
@@ -84,7 +83,9 @@ const THEME: Record<
     extraClass: "",
   },
   reception: {
-    background: "linear-gradient(160deg, #5a1a24 0%, #7a2f1d 100%)",
+    background:
+      "linear-gradient(180deg, rgba(74,20,28,0.78) 0%, rgba(60,18,24,0.82) 50%, rgba(30,18,14,0.92) 100%)",
+    backgroundImage: "/images/events/reception-stage.jpg",
     frame: "inset 0 0 0 1.5px rgba(227,187,110,0.45)",
     name: "text-gold-300",
     dateLabel: "text-gold-400",
@@ -218,12 +219,12 @@ function WeddingDecor() {
 }
 
 function ReceptionDecor() {
+  // The real stage photo already carries its own gold frames and florals,
+  // so this just adds a slow light sweep and a couple of twinkling sparkles
+  // echoing the fairy-light strands in the photo, instead of illustrating
+  // a redundant set of ornaments on top of it.
   return (
     <div className="absolute inset-0 z-[1] pointer-events-none" aria-hidden>
-      <FloralCorner className="absolute top-2 left-2 w-10 h-10 text-gold-400/70" />
-      <FloralCorner className="absolute top-2 right-2 w-10 h-10 text-gold-400/70 -scale-x-100" />
-      <FloralCorner className="absolute bottom-2 left-2 w-10 h-10 text-gold-400/70 -scale-y-100" />
-      <FloralCorner className="absolute bottom-2 right-2 w-10 h-10 text-gold-400/70 -scale-x-100 -scale-y-100" />
       <div
         className="shimmer-sweep absolute top-0 left-0 h-full w-1/3"
         style={{
@@ -231,9 +232,7 @@ function ReceptionDecor() {
         }}
       />
       <span className="bulb-twinkle absolute left-[18%] top-[20%] text-gold-300 text-xs" style={{ animationDelay: "0.3s" }}>✦</span>
-      <span className="bulb-twinkle absolute right-[20%] top-[30%] text-gold-300 text-[10px]" style={{ animationDelay: "1.4s" }}>✦</span>
-      <span className="bulb-twinkle absolute left-[30%] bottom-[22%] text-gold-300 text-xs" style={{ animationDelay: "0.9s" }}>✦</span>
-      <span className="bulb-twinkle absolute right-[32%] bottom-[16%] text-gold-300 text-[10px]" style={{ animationDelay: "1.9s" }}>✦</span>
+      <span className="bulb-twinkle absolute right-[20%] top-[24%] text-gold-300 text-[10px]" style={{ animationDelay: "1.4s" }}>✦</span>
     </div>
   );
 }
