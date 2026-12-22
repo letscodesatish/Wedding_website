@@ -15,7 +15,7 @@ const GATE_VIDEO_ID = "-hhYkquKovY";
 
 // The two wedding songs, played one after another, looping, once the gate
 // has opened onto the landing page.
-const SONG_PLAYLIST = ["j02TgIBr2Nw", "v1rRI4GYTdY"];
+const SONG_PLAYLIST = ["sfyDlrl2kgw", "boeim-VkxN4"];
 
 type YTPlayerState = -1 | 0 | 1 | 2 | 3 | 5;
 
