@@ -69,7 +69,8 @@ const THEME: Record<
     extraClass: "",
   },
   wedding: {
-    background: "linear-gradient(165deg, #fffdf7 0%, #f6ecd9 100%)",
+    background:
+      "radial-gradient(circle at 88% 92%, rgba(124,152,112,0.14), transparent 48%), linear-gradient(165deg, #fffdf7 0%, #f6ecd9 100%)",
     frame: "inset 0 0 0 1.5px rgba(182,134,46,0.4)",
     name: "text-ink-900",
     dateLabel: "text-maroon-700",
@@ -204,19 +205,44 @@ function SangeetDecor() {
 }
 
 function WeddingDecor() {
+  // Soft ivory arch (echoing the floral arches in the reference photo) with
+  // a small line-art chandelier hanging from its centre, a few candle-glow
+  // points, and a little greenery and white blossoms around its base.
   return (
     <div className="absolute inset-0 z-[1] pointer-events-none" aria-hidden>
       <svg
         viewBox="0 0 120 150"
-        className="absolute left-1/2 top-3 -translate-x-1/2 w-24 sm:w-28 opacity-[0.16] text-gold-600"
+        className="absolute left-1/2 top-3 -translate-x-1/2 w-24 sm:w-28 opacity-[0.22] text-[#cbb892]"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.3"
       >
         <path d="M8,148 V68 Q8,18 60,13 Q112,18 112,68 V148" />
         <path d="M26,148 V72 Q26,32 60,29 Q94,32 94,72 V148" opacity="0.7" />
-        <path d="M60,13 L60,4 M52,8 L68,8" />
       </svg>
+      {/* tiny line-art chandelier hanging from the arch's apex */}
+      <svg
+        viewBox="0 0 40 48"
+        className="absolute left-1/2 top-3 -translate-x-1/2 w-7 sm:w-8 opacity-70 text-gold-600"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1"
+      >
+        <path d="M20,0 V10" />
+        <path d="M8,10 H32 L26,18 H14 Z" />
+        <path d="M14,18 L12,26 M20,18 V27 M26,18 L28,26" />
+      </svg>
+      <span className="bulb-twinkle absolute left-1/2 top-[15%] -translate-x-1/2 w-1 h-1 rounded-full bg-gold-400" style={{ animationDelay: "0.3s" }} />
+      <span className="bulb-twinkle absolute left-[44%] top-[17%] w-[3px] h-[3px] rounded-full bg-gold-300" style={{ animationDelay: "1.2s" }} />
+      <span className="bulb-twinkle absolute left-[56%] top-[17%] w-[3px] h-[3px] rounded-full bg-gold-300" style={{ animationDelay: "1.8s" }} />
+
+      {/* a touch of greenery and white blossoms around the arch's feet */}
+      <span className="absolute left-[10%] bottom-[14%] text-sm opacity-60">🌿</span>
+      <span className="absolute right-[10%] bottom-[12%] text-sm opacity-60" style={{ transform: "scaleX(-1)" }}>🌿</span>
+      <span className="absolute left-[20%] top-[30%] text-[10px] opacity-60 text-[#f3ede0]">❀</span>
+      <span className="absolute right-[22%] top-[34%] text-xs opacity-55 text-[#f3ede0]">❀</span>
+
+      <span className="bulb-twinkle absolute left-[16%] bottom-[22%] text-sm opacity-70" style={{ animationDelay: "0.6s" }}>🕯️</span>
       <span className="absolute left-1/2 top-[38%] -translate-x-1/2 text-base opacity-70">🪔</span>
     </div>
   );
