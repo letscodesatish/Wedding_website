@@ -55,7 +55,8 @@ const THEME: Record<
     extraClass: "",
   },
   sangeet: {
-    background: "linear-gradient(160deg, #1b130f 0%, #0f0b08 100%)",
+    background:
+      "radial-gradient(ellipse 120% 70% at 50% -5%, rgba(126,146,224,0.35), transparent 60%), linear-gradient(165deg, #121b45 0%, #0a1033 45%, #05081a 100%)",
     frame: "inset 0 0 0 1.5px rgba(227,187,110,0.4)",
     name: "text-gold-300",
     dateLabel: "text-gold-400",
@@ -126,8 +127,27 @@ function SangeetDecor() {
     { x: 6, y: 6 }, { x: 20, y: 13 }, { x: 35, y: 17 }, { x: 50, y: 19 },
     { x: 65, y: 17 }, { x: 80, y: 13 }, { x: 94, y: 6 },
   ];
+  // A scattered field of tiny stars for the "sizzling stars night" sky,
+  // plus a couple of purple floral sparkles echoing the reference photo.
+  const stars = [
+    { x: "10%", y: "48%", size: "text-[10px]", delay: "0.1s" },
+    { x: "88%", y: "44%", size: "text-xs", delay: "1.3s" },
+    { x: "50%", y: "40%", size: "text-[10px]", delay: "0.6s" },
+    { x: "28%", y: "62%", size: "text-xs", delay: "1.9s" },
+    { x: "70%", y: "66%", size: "text-[10px]", delay: "1.0s" },
+    { x: "18%", y: "30%", size: "text-[10px]", delay: "2.2s" },
+    { x: "80%", y: "28%", size: "text-xs", delay: "0.4s" },
+  ];
   return (
     <div className="absolute inset-0 z-[1] pointer-events-none" aria-hidden>
+      {/* soft spotlight glow, echoing the beam of light in the reference photo */}
+      <div
+        className="absolute left-1/2 top-0 -translate-x-1/2 w-2/3 h-2/3"
+        style={{
+          background:
+            "radial-gradient(ellipse 60% 100% at 50% 0%, rgba(243,220,160,0.16), transparent 70%)",
+        }}
+      />
       <svg
         viewBox="0 0 100 22"
         preserveAspectRatio="none"
@@ -146,10 +166,17 @@ function SangeetDecor() {
           />
         ))}
       </svg>
-      <span className="bulb-twinkle absolute left-[12%] top-[55%] w-1 h-1 rounded-full bg-gold-300" style={{ animationDelay: "0.2s" }} />
-      <span className="bulb-twinkle absolute right-[14%] top-[62%] w-1 h-1 rounded-full bg-gold-300" style={{ animationDelay: "1.1s" }} />
-      <span className="bulb-twinkle absolute left-[22%] bottom-[18%] w-1 h-1 rounded-full bg-gold-300" style={{ animationDelay: "1.8s" }} />
-      <span className="bulb-twinkle absolute right-[26%] bottom-[24%] w-1 h-1 rounded-full bg-gold-300" style={{ animationDelay: "0.7s" }} />
+      {stars.map((s, i) => (
+        <span
+          key={i}
+          className={`bulb-twinkle absolute text-cream-50 ${s.size}`}
+          style={{ left: s.x, top: s.y, animationDelay: s.delay }}
+        >
+          ✦
+        </span>
+      ))}
+      <span className="absolute left-[6%] bottom-[10%] text-sm opacity-50 text-[#b985d8]">✧</span>
+      <span className="absolute right-[7%] top-[18%] text-xs opacity-50 text-[#b985d8]">✧</span>
     </div>
   );
 }
