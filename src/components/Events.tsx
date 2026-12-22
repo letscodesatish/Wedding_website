@@ -43,7 +43,8 @@ const THEME: Record<
   }
 > = {
   haldi: {
-    background: "linear-gradient(160deg, #ffd23f 0%, #f9a620 100%)",
+    background:
+      "radial-gradient(circle at 12% 8%, rgba(233,30,99,0.28), transparent 42%), radial-gradient(circle at 90% 85%, rgba(0,137,123,0.22), transparent 45%), linear-gradient(160deg, #ffd23f 0%, #f9a620 100%)",
     frame: "inset 0 0 0 1.5px rgba(122,47,29,0.35)",
     name: "text-ink-900",
     dateLabel: "text-[#7a3e0a]",
@@ -94,10 +95,12 @@ const THEME: Record<
 };
 
 function HaldiDecor() {
-  const flagColors = [
-    "#d6336c", "#0f9b8e", "#f76707", "#2f9e44", "#e03131",
-    "#d6336c", "#0f9b8e", "#f76707", "#2f9e44", "#e03131",
+  // The "funky formal" recommended palette from the reference mood board.
+  const palette = [
+    "#d6336c", "#f76707", "#c0ca33", "#fbc02d",
+    "#0f9b8e", "#7e57c2", "#3949ab", "#e03131",
   ];
+  const flagColors = [...palette, ...palette];
   return (
     <div className="absolute inset-0 z-[1] pointer-events-none" aria-hidden>
       <svg
@@ -106,18 +109,33 @@ function HaldiDecor() {
         className="absolute top-0 left-0 w-full h-5 sm:h-6 opacity-90"
       >
         {flagColors.map((c, i) => {
-          const w = 20;
+          const w = 200 / flagColors.length;
           const x = i * w;
           return <polygon key={i} points={`${x},0 ${x + w},0 ${x + w / 2},16`} fill={c} />;
         })}
       </svg>
+      {/* a thin swirl of colour at the base, echoing the rainbow aisle carpet */}
+      <div
+        className="absolute bottom-0 left-0 w-full h-2 sm:h-2.5 opacity-80"
+        style={{
+          background: (() => {
+            const bands = [...palette, ...palette, ...palette];
+            const step = 100 / bands.length;
+            return `linear-gradient(100deg, ${bands
+              .map((c, i) => `${c} ${i * step}%, ${c} ${(i + 1) * step}%`)
+              .join(", ")})`;
+          })(),
+        }}
+      />
       <span className="absolute left-[8%] top-[20%] text-sm opacity-70">🌼</span>
       <span className="absolute right-[10%] top-[28%] text-xs opacity-60">🌼</span>
-      <span className="absolute left-[14%] bottom-[16%] text-xs opacity-50">✨</span>
-      <span className="absolute right-[16%] bottom-[22%] text-sm opacity-60">✨</span>
+      <span className="absolute left-[14%] bottom-[20%] text-xs opacity-50">✨</span>
+      <span className="absolute right-[16%] bottom-[26%] text-sm opacity-60">✨</span>
       <span className="absolute left-[46%] top-[16%] w-1.5 h-1.5 rounded-full bg-[#e03131] opacity-60" />
       <span className="absolute right-[28%] top-[38%] w-1.5 h-1.5 rounded-full bg-[#0f9b8e] opacity-60" />
-      <span className="absolute left-[30%] bottom-[30%] w-1.5 h-1.5 rounded-full bg-[#f76707] opacity-60" />
+      <span className="absolute left-[30%] bottom-[34%] w-1.5 h-1.5 rounded-full bg-[#f76707] opacity-60" />
+      <span className="absolute right-[40%] top-[48%] w-1.5 h-1.5 rounded-full bg-[#7e57c2] opacity-55" />
+      <span className="absolute left-[20%] top-[46%] w-1.5 h-1.5 rounded-full bg-[#3949ab] opacity-50" />
     </div>
   );
 }
