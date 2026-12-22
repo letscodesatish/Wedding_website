@@ -44,12 +44,12 @@ const THEME: Record<
 > = {
   haldi: {
     background:
-      "radial-gradient(circle at 12% 8%, rgba(233,30,99,0.28), transparent 42%), radial-gradient(circle at 90% 85%, rgba(0,137,123,0.22), transparent 45%), linear-gradient(160deg, #ffd23f 0%, #f9a620 100%)",
-    frame: "inset 0 0 0 1.5px rgba(122,47,29,0.35)",
+      "linear-gradient(135deg, #ffd6e4 0%, #ffe3b8 22%, #fff3b0 42%, #d7f3e6 62%, #ddd3f7 80%, #cfe3ff 100%)",
+    frame: "inset 0 0 0 1.5px rgba(122,47,29,0.3)",
     name: "text-ink-900",
-    dateLabel: "text-[#7a3e0a]",
+    dateLabel: "text-maroon-700",
     detailText: "text-ink-900/80",
-    detailIcon: "text-[#9a4e23]",
+    detailIcon: "text-maroon-700",
     iconCircle: "linear-gradient(140deg, #f9a620, #e8590c)",
     iconColor: "text-cream-50",
     iconImage: "/images/events/haldi.jpg",
@@ -114,19 +114,23 @@ function HaldiDecor() {
           return <polygon key={i} points={`${x},0 ${x + w},0 ${x + w / 2},16`} fill={c} />;
         })}
       </svg>
-      {/* a thin swirl of colour at the base, echoing the rainbow aisle carpet */}
-      <div
-        className="absolute bottom-0 left-0 w-full h-2 sm:h-2.5 opacity-80"
-        style={{
-          background: (() => {
-            const bands = [...palette, ...palette, ...palette];
-            const step = 100 / bands.length;
-            return `linear-gradient(100deg, ${bands
-              .map((c, i) => `${c} ${i * step}%, ${c} ${(i + 1) * step}%`)
-              .join(", ")})`;
-          })(),
-        }}
-      />
+      {/* a swirl of colour along the base, echoing the rainbow aisle carpet */}
+      <svg
+        viewBox="0 0 200 50"
+        preserveAspectRatio="none"
+        className="absolute bottom-0 left-0 w-full h-[22%] opacity-60"
+      >
+        {palette.map((c, i) => (
+          <path
+            key={c}
+            d={`M-10,${8 + i * 5} Q 40,${-2 + i * 5} 90,${8 + i * 5} T 210,${8 + i * 5}`}
+            stroke={c}
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            fill="none"
+          />
+        ))}
+      </svg>
       <span className="absolute left-[8%] top-[20%] text-sm opacity-70">🌼</span>
       <span className="absolute right-[10%] top-[28%] text-xs opacity-60">🌼</span>
       <span className="absolute left-[14%] bottom-[20%] text-xs opacity-50">✨</span>
