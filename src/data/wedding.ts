@@ -80,7 +80,7 @@ export const events: WeddingEvent[] = [
     venue: venue.name,
     dress: "Pastel Ivory Elegance",
     dressNote:
-      "Ladies: Elegant Lehengas & Sarees · Gentlemen: Classy Sherwanis & Indo-Western Attire",
+      "Ladies: Elegant Lehengas & Sarees\nGentlemen: Classy Sherwanis & Indo-Western Attire",
     icon: "flame",
     theme: "wedding",
   },
@@ -93,7 +93,7 @@ export const events: WeddingEvent[] = [
     venue: venue.name,
     dress: "Formal Elegance",
     dressNote:
-      "Ladies: Designer Sarees & Elegant Lehengas · Gentlemen: Classic Tuxedos & Tailored Suits",
+      "Ladies: Designer Sarees & Elegant Lehengas\nGentlemen: Classic Tuxedos & Tailored Suits",
     icon: "sparkles",
     theme: "reception",
   },

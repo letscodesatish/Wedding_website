@@ -293,7 +293,7 @@ function EventCard({ ev, index }: { ev: WeddingEvent; index: number }) {
                 <span>{ev.dress}</span>
               </p>
               {ev.dressNote && (
-                <p className="text-xs sm:text-[13px] italic leading-snug opacity-80 px-2">
+                <p className="text-xs sm:text-[13px] italic leading-snug opacity-80 px-2 whitespace-pre-line">
                   {ev.dressNote}
                 </p>
               )}
