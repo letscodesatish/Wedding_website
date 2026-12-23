@@ -292,6 +292,11 @@ function EventCard({ ev, index }: { ev: WeddingEvent; index: number }) {
                 <Shirt size={16} className={`${theme.detailIcon} shrink-0`} />
                 <span>{ev.dress}</span>
               </p>
+              {ev.dressNote && (
+                <p className="text-xs sm:text-[13px] italic leading-snug opacity-80 px-2">
+                  {ev.dressNote}
+                </p>
+              )}
             </div>
           </div>
         </TiltCard>

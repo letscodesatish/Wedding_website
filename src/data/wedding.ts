@@ -42,6 +42,7 @@ export type WeddingEvent = {
   time: string;
   venue: string;
   dress: string;
+  dressNote?: string;
   icon: "sun" | "music" | "flame" | "sparkles";
   theme: "haldi" | "sangeet" | "wedding" | "reception";
   note?: string;
@@ -50,12 +51,12 @@ export type WeddingEvent = {
 export const events: WeddingEvent[] = [
   {
     id: "haldi",
-    name: "Haldi Ceremony",
+    name: "Haldi Carnival",
     dateLabel: "3rd February 2027",
     isoDate: "2027-02-03",
     time: "12:00 PM",
     venue: venue.name,
-    dress: "Yellow / Traditional Attire",
+    dress: "Funky Formal",
     icon: "sun",
     theme: "haldi",
   },
@@ -66,7 +67,7 @@ export const events: WeddingEvent[] = [
     isoDate: "2027-02-03",
     time: "7:00 PM",
     venue: venue.name,
-    dress: "Festive Glam",
+    dress: "Sizzling & Stars",
     icon: "music",
     theme: "sangeet",
   },
@@ -77,18 +78,22 @@ export const events: WeddingEvent[] = [
     isoDate: "2027-02-04",
     time: "12:00 PM",
     venue: venue.name,
-    dress: "Traditional Wedding Attire",
+    dress: "Pastel Ivory Elegance",
+    dressNote:
+      "Ladies: Elegant Lehengas & Sarees · Gentlemen: Classy Sherwanis & Indo-Western Attire",
     icon: "flame",
     theme: "wedding",
   },
   {
     id: "reception",
-    name: "Reception",
+    name: "Wedding Reception",
     dateLabel: "4th February 2027",
     isoDate: "2027-02-04",
     time: "7:00 PM",
     venue: venue.name,
-    dress: "Elegant Evening Wear",
+    dress: "Formal Elegance",
+    dressNote:
+      "Ladies: Designer Sarees & Elegant Lehengas · Gentlemen: Classic Tuxedos & Tailored Suits",
     icon: "sparkles",
     theme: "reception",
   },
@@ -96,7 +101,7 @@ export const events: WeddingEvent[] = [
 
 export const rsvp = {
   contactName: "Family Contact",
-  whatsappNumber: "918505868817", // digits only, country code first, no + or spaces
+  whatsappNumber: "917388992116", // digits only, country code first, no + or spaces
   deadlineLabel: "Kindly RSVP at your earliest convenience",
 };
 
